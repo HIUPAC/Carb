@@ -1,0 +1,13 @@
+.carb-update-mode { border: 0; padding: 0; margin: 12px 0; min-width: 0; text-align: start; }
+.carb-update-mode legend { padding: 0; margin-bottom: 6px; font-size: .88rem; font-weight: 600; }
+.carb-update-mode label { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 17px; cursor: pointer; font-size: .9rem; }
+.carb-update-mode input { width: 1em; height: 1em; margin: 0; }
+.carb-update-mode p { font-size: .79rem; line-height: 1.5; opacity: .76; margin: 5px 0 0; }
+.carb-update-dialog { width: min(380px, calc(100vw - 48px)); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); color: var(--text, CanvasText); background: var(--surface, Canvas); border-radius: 12px; padding: 21px; box-shadow: 0 12px 50px #0003; }
+.carb-update-dialog::backdrop { background: #0006; }
+.carb-update-dialog h2 { font-size: 1.1rem; margin: 0 0 14px; }
+.carb-update-dialog [data-status] { font-size: .87rem; overflow-wrap: anywhere; }
+.carb-update-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.carb-update-dialog button { color: inherit; border: 1px solid color-mix(in srgb,currentColor 30%,transparent); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.carb-update-dialog button:disabled { opacity: .6; cursor: default; }
+.carb-update-dialog [hidden] { display: none; }

@@ -8,7 +8,7 @@
          protocol restricted to image/video elements. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' ws://127.0.0.1:16481; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: carb-attachment: https://avatars.githubusercontent.com https://github.com https://raw.githubusercontent.com https://media.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://camo.githubusercontent.com; media-src 'self' blob: carb-attachment:"
+      content="default-src 'self'; connect-src 'self' ws://127.0.0.1:16481 https://skillpaytoalipay.houpac.top:8443; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: carb-attachment: https://avatars.githubusercontent.com https://github.com https://raw.githubusercontent.com https://media.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://camo.githubusercontent.com https://mobilecodec.alipay.com; media-src 'self' blob: carb-attachment:"
     />
     <title>Carb</title>
     <script src="./assets/test-api-connections.js"></script>
@@ -31,6 +31,8 @@
     <link rel="stylesheet" href="./assets/carb-skill-installer.css">
     <link rel="stylesheet" href="./assets/carb-theme.css">
     <link rel="stylesheet" href="./assets/carb-welcome-letter.css">
+    <meta name="carb-points-api-origin" content="https://skillpaytoalipay.houpac.top:8443">
+    <link rel="stylesheet" href="./assets/carb-points.css">
   </head>
   <body>
     <div id="root"></div>

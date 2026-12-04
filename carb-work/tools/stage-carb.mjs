@@ -14,11 +14,15 @@ import { patchArtifactWorkflow } from './patch-artifact-workflow.mjs';
 import { patchSkillRuntime } from './patch-skill-runtime.mjs';
 import { patchWelcomeLetter } from './patch-welcome-letter.mjs';
 import { patchTaskCompletion } from './patch-task-completion.mjs';
+import { patchApiTurnTiming } from './patch-api-turn-timing.mjs';
+import { patchModelStream } from './patch-model-stream.mjs';
+import { patchCommandBatches } from './patch-command-batches.mjs';
 import { patchApiEffort, patchModelConnections, patchModelEffortRenderer } from './patch-model-effort.mjs';
 import { patchCliDetection, patchCliUpdatePath, patchProviderCliDetection, patchProviderStatusContract, patchCodexUpdateCommand } from './patch-cli-detection.mjs';
 import { cliInstallNativePaths, patchCliInstall, patchInstallTerminal } from './patch-cli-install.mjs';
 import { patchCliStatusWeb } from './patch-cli-status-web.mjs';
 import { patchContactSettings } from './patch-contact-settings.mjs';
+import { applyDesktopPoints, installPointsAdminTool } from './apply-desktop-points.mjs';
 
 const run = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');
@@ -135,7 +139,9 @@ async function stage() {
     const name = 'node_modules/@harness/server/dist/api-runtime.js';
     const source = overrides.get(name) ?? archive.entries.get(name);
     assert(source, 'Missing API runtime source for artifact workflow');
-    overrides.set(name, Buffer.from(patchApiEffort(patchTaskCompletion(patchSkillRuntime(patchArtifactWorkflow(source.toString('utf8')))))));
+    const withWorkflow = patchTaskCompletion(patchSkillRuntime(patchArtifactWorkflow(source.toString('utf8'))));
+    const withBatches = patchCommandBatches(patchApiEffort(withWorkflow));
+    overrides.set(name, Buffer.from(patchModelStream(patchApiTurnTiming(withBatches))));
   }
   {
     const name = 'node_modules/@harness/server/dist/model-connections.js';
@@ -203,6 +209,9 @@ async function stage() {
     filter: filename => !/^(?:Test\.exe|resources\/(?:app\.asar|app-update\.yml))(?:\/|$)/i.test(path.relative(baseline, filename).split(path.sep).join('/')) });
   const resourceOverlay = path.join(overlayRoot, 'resources');
   if (await exists(resourceOverlay)) await cp(resourceOverlay, path.join(staged, 'resources'), { recursive: true });
+  const designSkillDir = path.join(staged, 'resources', 'user-skill-packs');
+  await mkdir(designSkillDir, { recursive: true });
+  await cp(path.join(root, '../app/resources/user-skill-packs/binglun-design-studio.zip'), path.join(designSkillDir, 'binglun-design-studio.zip'));
   // Transform application-owned renderer sources after all shared overlays are
   // applied, so onboarding and task interaction changes cannot lose branding.
   const web = path.join(staged, 'resources/web');
@@ -245,6 +254,8 @@ async function stage() {
     source = patchContactSettings(name, source);
     await writeFile(filename, source);
   }
+  await applyDesktopPoints(web, process.env.CARB_POINTS_API_ORIGIN);
+  await installPointsAdminTool(staged);
   // Brand bundled plugin metadata while retaining all third-party skill files.
   for (const name of ['skills.json', '.claude-plugin/plugin.json']) {
     const filename = path.join(staged, 'resources/default-skills', name);

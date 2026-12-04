@@ -161,6 +161,7 @@
     'Loading…': '正在加载…', 'Saving…': '正在保存…', 'Refreshing…': '正在刷新…',
     'Chat created. Open it from the project sidebar.': '对话已创建，请在项目侧栏中打开。',
     'Connection saved.': '连接已保存。', 'Models refreshed.': '模型列表已刷新。',
+    'Showing the last model list for this connection. Refresh to try again.': '当前显示此连接上次获取的模型列表。点击刷新可重试。',
     'Delete this provider and its saved credential?': '确定删除此服务商及其已保存的密钥吗？',
     'Choose a project before creating a chat.': '请先选择项目再创建对话。',
     'Name and base URL are required.': '请填写名称和基础地址。',
@@ -277,9 +278,18 @@
     window.dispatchEvent(new Event('test-api-catalog-changed'));
   }
 
+  function origin(value) {
+    try { return new URL(value).origin; } catch { return ''; }
+  }
+
   function updateField(name, value) {
     if (!state.form) return;
     if (state.form[name] === value) return;
+    if (name === 'baseUrl' && origin(value) !== origin(state.form.baseUrl) && state.form.apiKey) {
+      state.form.apiKey = '';
+      const keyInput = state.overlay?.querySelector('[name="apiKey"]');
+      if (keyInput) keyInput.value = '';
+    }
     state.form[name] = value;
     if (['baseUrl', 'modelListUrl', 'apiKey', 'transport'].includes(name)) {
       resetPreview();
@@ -438,7 +448,7 @@
       state.form.modelListUrl = '';
       resetPreview();
       if (state.form.isNew || !state.form.baseUrl || Object.values(presets).some(item => item.baseUrl === state.form.baseUrl)) {
-        state.form.baseUrl = preset.baseUrl;
+        updateField('baseUrl', preset.baseUrl);
       }
       if (!state.form.displayName || state.form.displayName === providerName(previous)) state.form.displayName = providerName(presetSelect.value);
       render();
@@ -533,7 +543,10 @@
       section.append(hint);
     }
     if (!models.length) return;
-    const model = select([{ value: '', label: translate('Choose a model (optional)') }, ...models.map(modelOption)], state.form.defaultModel);
+    const options = models.map(modelOption);
+    const saved = state.form.defaultModel;
+    if (saved && !options.some(option => option.value === saved)) options.push({ value: saved, label: saved });
+    const model = select([{ value: '', label: translate('Choose a model (optional)') }, ...options], saved);
     model.name = 'draftModel';
     model.addEventListener('change', () => {
       updateField('defaultModel', model.value);
@@ -599,7 +612,13 @@
     } catch (error) {
       if (current()) state.preview = { request, status: 'error', models: [], error: discoveryError(error) };
     } finally {
-      if (current()) paint();
+      if (current()) {
+        paint();
+        if (!state.preview.models.length) {
+          const advanced = state.overlay.querySelector('.ta-api-advanced');
+          if (advanced) advanced.open = true;
+        }
+      }
     }
   }
 
@@ -638,6 +657,7 @@
     const modelStatus = state.modelError || (!connection.enabled ? 'Enable this connection to load models.'
       : !connection.credentialConfigured ? 'Save an API key to load models.'
       : state.modelStatus === 'loading' ? 'Refreshing…'
+      : state.modelStatus === 'stale' ? 'Showing the last model list for this connection. Refresh to try again.'
       : state.modelStatus === 'ready' ? (state.models.length ? '' : 'No models returned.') : 'Models not loaded');
     if (modelStatus) {
       const status = text('small', translate(modelStatus), 'ta-api-field__hint');
@@ -780,9 +800,10 @@
       const result = await rpc('connections.models', { connectionId: connection.id });
       if (!current()) return;
       state.models = Array.isArray(result?.models) ? result.models : [];
-      state.modelStatus = 'ready';
+      state.modelStatus = result?.stale ? 'stale' : 'ready';
     } catch (error) {
       if (!current()) return;
+      state.models = [];
       state.modelStatus = 'error';
       state.modelError = discoveryError(error);
     } finally {
@@ -845,7 +866,7 @@
     }
   }
 
-  async function openOverlay() {
+  async function openOverlay({ setup = false } = {}) {
     if (state.overlay) return;
     state.notice = '';
     state.error = '';
@@ -853,6 +874,21 @@
     overlay.className = 'ta-api-overlay';
     overlay.innerHTML = '<div class="ta-api-backdrop"></div><section class="ta-api-shell" role="dialog" aria-modal="true" aria-labelledby="ta-api-title"></section>';
     overlay.querySelector('.ta-api-backdrop').addEventListener('click', closeOverlay);
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeOverlay();
+      } else if (event.key === 'Tab') {
+        const controls = [...overlay.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary')].filter(control => control.getClientRects().length);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
+    });
     document.body.append(overlay);
     state.overlay = overlay;
     render();
@@ -867,6 +903,7 @@
       if (state.overlay === overlay) {
         const connection = selectedConnection() || state.connections[0];
         if (connection && !state.error) selectConnection(connection);
+        else if (setup && !state.error) newConnection();
         else render();
       }
     }
@@ -917,6 +954,10 @@
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && state.overlay) closeOverlay();
+  });
+  window.addEventListener('carb-open-api-connections', event => {
+    state.opener = event.detail?.opener ?? document.activeElement;
+    void openOverlay({ setup: true });
   });
   document.addEventListener('DOMContentLoaded', () => {
     const observer = new MutationObserver(installNavigation);

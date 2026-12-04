@@ -94,6 +94,12 @@
       "summary": "configurable Tencent WorkBuddy coding adapter with verification boundary",
       "files": 1,
       "bytes": 1298
+    },
+    {
+      "folder": "computer-use",
+      "summary": "operate a selected Windows desktop window: inspect controls, fill a field, and press a button (电脑操作)",
+      "files": 2,
+      "bytes": 10437
     }
   ]
 }

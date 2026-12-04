@@ -18,3 +18,7 @@ licenses/** -text
 LICENSE -text
 NOTICE -text
 THIRD_PARTY_LICENSES.txt -text
+
+# Published assets are verified against their exact release bytes.
+release/*-win-x64.manifest.json -text
+app/resources/user-skill-packs/binglun-design-studio.zip -filter -merge -diff -text

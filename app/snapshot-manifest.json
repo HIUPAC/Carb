@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "product": "Carb",
-  "version": "5.6.14",
+  "version": "5.6.15",
   "snapshotType": "released-application-code-and-resources",
-  "sourceRelease": "Carb-5.6.14",
+  "sourceRelease": "Carb-5.6.15",
   "sourceAsar": {
     "path": "resources/app.asar",
-    "sha256": "e75b550e74f00566c3e84274a39732458fc295d96f74800777e2283a997af442",
-    "headerSha256": "e9abd4b44e509b0d8b621365cae2399f251b8d3f36b5fb56de81b9d593861667"
+    "sha256": "b9256e0104d229344766cc1abcfb128274e2402c68726fcdb70723c1144b1079",
+    "headerSha256": "14a192c8130bba899699eca6c7a65a5b501f75a02d8cc1466e04b36d6abb0d41"
   },
   "scope": {
     "packedAsar": [
@@ -19,7 +19,8 @@
     "unpackedAsar": "business text files under node_modules/@harness/",
     "resources": [
       "resources/web/",
-      "resources/default-skills/"
+      "resources/default-skills/",
+      "resources/user-skill-packs/"
     ],
     "thirdPartyNodeModulesIncluded": false,
     "nativeDependenciesIncluded": false
@@ -357,8 +358,8 @@
     ],
     "thirdPartyDependencies": "Third-party node_modules, including commercial SDK implementations, are not exported."
   },
-  "fileCount": 14100,
-  "totalBytes": 72091297,
+  "fileCount": 14119,
+  "totalBytes": 92033358,
   "digestScope": "Original release snapshot files only; README.md and snapshot-manifest.json are excluded.",
   "files": [
     {
@@ -369,9 +370,9 @@
     },
     {
       "path": "asar/dist/carb-renderer-recovery.mjs",
-      "source": "resources/app.asar::dist/carb-renderer-recovery.mjs",
       "bytes": 2146,
-      "sha256": "d8ca9188effc639d6c30896d01599880250d931e329a9987843f387e405dcba9"
+      "sha256": "d8ca9188effc639d6c30896d01599880250d931e329a9987843f387e405dcba9",
+      "source": "resources/app.asar::dist/carb-renderer-recovery.mjs"
     },
     {
       "path": "asar/dist/carb-uninstall.js",
@@ -405,9 +406,9 @@
     },
     {
       "path": "asar/dist/main.js",
-      "source": "resources/app.asar::dist/main.js",
-      "bytes": 122338,
-      "sha256": "ca9c917cab20e884db27678554e4bfa18795d4491a7291d5313b6968659adf09"
+      "bytes": 124315,
+      "sha256": "7bd973082205e134157c4410c628bfb81d05793bfb74d96ea23e09200eb03ad8",
+      "source": "resources/app.asar::dist/main.js"
     },
     {
       "path": "asar/dist/native-binding-proof.js",
@@ -417,8 +418,8 @@
     },
     {
       "path": "asar/dist/preload.cjs",
-      "bytes": 10032,
-      "sha256": "8db5fa0f833c722fda3780c344eab76341a0998e9037c1d2a56e8e5d2832a559",
+      "bytes": 10269,
+      "sha256": "e4d8b6f057c30141408c43b880fc08a396e69fdff3937af170233483ca50417a",
       "source": "resources/app.asar::dist/preload.cjs"
     },
     {
@@ -723,8 +724,8 @@
     },
     {
       "path": "asar/node_modules/@harness/adapter-codex/dist/adapter.js",
-      "bytes": 80864,
-      "sha256": "7c85b2a6e83ec785d9d65575fdd56fd820edc5eb74adf9e85bf9a98d8a1c4f32",
+      "bytes": 82370,
+      "sha256": "71c4456b9ef0c3018fa055e8ca214a40aa83c5733054f175fbf6ad65876989dc",
       "source": "resources/app.asar::node_modules/@harness/adapter-codex/dist/adapter.js"
     },
     {
@@ -753,8 +754,8 @@
     },
     {
       "path": "asar/node_modules/@harness/adapter-codex/dist/history-items.js",
-      "bytes": 13938,
-      "sha256": "6799faeae81028e81ffc6228fe45a47ee30425a5acb6919235d11f28ef50a359",
+      "bytes": 13645,
+      "sha256": "12b4e829aa708b9856a7bf5856cb740de6c142acafe789c6b88d9a3b8eebdc78",
       "source": "resources/app.asar::node_modules/@harness/adapter-codex/dist/history-items.js"
     },
     {
@@ -789,8 +790,8 @@
     },
     {
       "path": "asar/node_modules/@harness/adapter-codex/dist/map-item.js",
-      "bytes": 17148,
-      "sha256": "3394a3221686d0aad725ed9a4005004a7faeb1b0de69ac47054d0b0accd8ad90",
+      "bytes": 17896,
+      "sha256": "25abf92df062c4323b874bc15cc82a67d6cbc66d41e2e1f83b4d6c0bed4fe6ef",
       "source": "resources/app.asar::node_modules/@harness/adapter-codex/dist/map-item.js"
     },
     {
@@ -819,8 +820,8 @@
     },
     {
       "path": "asar/node_modules/@harness/adapter-codex/dist/schemas.js",
-      "bytes": 14348,
-      "sha256": "74fb371be9d088c70f550253e348a8378cb14ff0c35b5e8ac1c0c61a5d34f9a4",
+      "bytes": 14392,
+      "sha256": "b88dd13d3f76292086e3a177c6cb1e24c3a6f10ff1edb53ef889c1bb4e4495a7",
       "source": "resources/app.asar::node_modules/@harness/adapter-codex/dist/schemas.js"
     },
     {
@@ -843,8 +844,8 @@
     },
     {
       "path": "asar/node_modules/@harness/adapter-codex/dist/subagent-transcript.js",
-      "bytes": 9403,
-      "sha256": "8a47595b8b9f7f6898b0052afa936edf681401ed8e7131931000bc7d96cc9a12",
+      "bytes": 9492,
+      "sha256": "df61e8c3a306adb5a41149992923a69b800c3facc71e732ff5c9310cf75232b1",
       "source": "resources/app.asar::node_modules/@harness/adapter-codex/dist/subagent-transcript.js"
     },
     {
@@ -1149,8 +1150,8 @@
     },
     {
       "path": "asar/node_modules/@harness/contracts/dist/connections.js",
-      "bytes": 2944,
-      "sha256": "8530f067e4da9f51a232458dc5828deca8fe347bc3734a8ae3e2c32191f28909",
+      "bytes": 2979,
+      "sha256": "b8193d22906d7b422681c72df734b2cf1f398a2cc94bd726e368adfaf9d70ba0",
       "source": "resources/app.asar::node_modules/@harness/contracts/dist/connections.js"
     },
     {
@@ -1173,8 +1174,8 @@
     },
     {
       "path": "asar/node_modules/@harness/contracts/dist/protocol.js",
-      "bytes": 92873,
-      "sha256": "ee4c464541b4d6eed7fb2ad63fb8018bd68fd56eb239b2f24d1083ee7efe4f40",
+      "bytes": 93250,
+      "sha256": "1500a030408e2395d07587bf774f81803c4159d56ec934a9cb002a9f374d5e17",
       "source": "resources/app.asar::node_modules/@harness/contracts/dist/protocol.js"
     },
     {
@@ -1185,8 +1186,8 @@
     },
     {
       "path": "asar/node_modules/@harness/contracts/dist/pull-requests.js",
-      "bytes": 14989,
-      "sha256": "909d52d18bd459d6058c103d30cab83d2c365cf3c1eb140b3fb70d91b7b997b7",
+      "bytes": 15084,
+      "sha256": "8523535ccfa05719ad0b813ffb1905799862ed4d0aa49fff70adfb235f2cc8ab",
       "source": "resources/app.asar::node_modules/@harness/contracts/dist/pull-requests.js"
     },
     {
@@ -1257,8 +1258,8 @@
     },
     {
       "path": "asar/node_modules/@harness/design-agent/dist/build-phase.js",
-      "bytes": 31718,
-      "sha256": "83056430958811176e2ab46f87919b790bc2a49383fd5138492b303d323f6a6b",
+      "bytes": 32370,
+      "sha256": "81714ecfbfc8705f34f6d1933e0db6419fdf005a567b85143c9b43d55d5c136e",
       "source": "resources/app.asar::node_modules/@harness/design-agent/dist/build-phase.js"
     },
     {
@@ -2379,8 +2380,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/api-runtime.js",
-      "bytes": 56466,
-      "sha256": "b05ef61cb3b1ae567bd69bc68cf1b8fb7aa8cce5089341562df48f56be515947",
+      "bytes": 66981,
+      "sha256": "84e8432885df49a0547c879665d4fc953cf68ac81cd619c1c8fbcebc5d67f965",
       "source": "resources/app.asar::node_modules/@harness/server/dist/api-runtime.js"
     },
     {
@@ -2445,8 +2446,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/carb-skill-runtime.js",
-      "bytes": 13435,
-      "sha256": "b1919acc9980c5dd3e7263cefa7ee68c9a969fcb0e334fbf3f4c8ad6e246878c",
+      "bytes": 13738,
+      "sha256": "a1fe894d2958fe2797bdcb5c7970ec1e1ec167e0b280d5c98ed7f33d0888519e",
       "source": "resources/app.asar::node_modules/@harness/server/dist/carb-skill-runtime.js"
     },
     {
@@ -2469,8 +2470,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/checkpoint.js",
-      "bytes": 22737,
-      "sha256": "2dc2eb511b10b913687b645616c82f50131b8fd60c0edf2f9bfe6d99d666a306",
+      "bytes": 23249,
+      "sha256": "77f0cabf781c5b8096f4bebe3e4ca6fd48f3f5b60e9deb3f30db8b40c273b0c5",
       "source": "resources/app.asar::node_modules/@harness/server/dist/checkpoint.js"
     },
     {
@@ -2643,8 +2644,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/main.js",
-      "bytes": 2320,
-      "sha256": "ee5ac73a0c4115378f1a8c0c2a1cd709cafaa9bbcfb3ca31b25f16f2b8c46d41",
+      "bytes": 2835,
+      "sha256": "45bea1b3a724db46cfb448d349d125db6a54138f03432b8e50ae11907c45e795",
       "source": "resources/app.asar::node_modules/@harness/server/dist/main.js"
     },
     {
@@ -2661,14 +2662,14 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/model-connections.js",
-      "bytes": 12397,
-      "sha256": "52b5beb9b6e996fe8664f9ca9f958df8cc83305ee862fefceca7af16ccd6113f",
+      "bytes": 14792,
+      "sha256": "7eb42941a5297983b1b68c98f618fc31cb8c7b31660babd3c86cdb27acc67ec2",
       "source": "resources/app.asar::node_modules/@harness/server/dist/model-connections.js"
     },
     {
       "path": "asar/node_modules/@harness/server/dist/model-list-cache.js",
-      "bytes": 15153,
-      "sha256": "21f3b786499d5152bcb22da026792854099e2a2c56963b64967c9e7cc43ade97",
+      "bytes": 15871,
+      "sha256": "e798bd93b39824fe777a02f850ee73185ca7db3ce357aca97a6636a44469a488",
       "source": "resources/app.asar::node_modules/@harness/server/dist/model-list-cache.js"
     },
     {
@@ -2679,8 +2680,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/orchestrator.js",
-      "bytes": 324417,
-      "sha256": "cc3653bca39f5c89ad392dd8fe9466ab9bd5e85797a7345feda46fef20c6f5a6",
+      "bytes": 324968,
+      "sha256": "dbb694a7fcdf9e99a902f541314ad6a7a60dab57231d51ed9b7bcd30b8da84eb",
       "source": "resources/app.asar::node_modules/@harness/server/dist/orchestrator.js"
     },
     {
@@ -2751,8 +2752,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/provider-controls.js",
-      "bytes": 69699,
-      "sha256": "48e90a7a128b665dcd72da92212e61633a552e6d5b54b3abddc8471d3d36d3be",
+      "bytes": 69765,
+      "sha256": "1b79d553ff03c7bbaed8aa914878b33fd20e626f6f76d94173d158dabe89d54e",
       "source": "resources/app.asar::node_modules/@harness/server/dist/provider-controls.js"
     },
     {
@@ -2793,8 +2794,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/providers.js",
-      "bytes": 16174,
-      "sha256": "0042e93e1de656fb380ad7e707fd01b24f67f7a2bddbb879035b803a81c1c93f",
+      "bytes": 16775,
+      "sha256": "b461f837fccf7dc69afd71146ca61ec8083c496c3ad25250ec766b7c1d21d089",
       "source": "resources/app.asar::node_modules/@harness/server/dist/providers.js"
     },
     {
@@ -2805,8 +2806,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/pull-requests.js",
-      "bytes": 72009,
-      "sha256": "81039a82860a51bb376acca5411671585e5920e5d500d0963fec48cc8d002a59",
+      "bytes": 75930,
+      "sha256": "17a500eeb9c635c05347e5243a7610e1a3be3a94a992640190be0f18c74186d3",
       "source": "resources/app.asar::node_modules/@harness/server/dist/pull-requests.js"
     },
     {
@@ -2823,8 +2824,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/reply-style.js",
-      "bytes": 2139,
-      "sha256": "dc14972d341e876e1bdcf41d58a48c363d964f864e218160a0b0d4b334262897",
+      "bytes": 3025,
+      "sha256": "a62a49dd0c4162069ede9860ba2127710a0ea936eeafc0c87d5beca55a3d8ebd",
       "source": "resources/app.asar::node_modules/@harness/server/dist/reply-style.js"
     },
     {
@@ -2871,8 +2872,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/server.js",
-      "bytes": 86515,
-      "sha256": "57f158756caec62e628d75b18d1ae9cc3baf440b3ba58b4ea5b359794b415023",
+      "bytes": 86578,
+      "sha256": "dd2d404553e05a9a35feca02cde84ea29923a6d8a563e5d4b7915d1379f44e95",
       "source": "resources/app.asar::node_modules/@harness/server/dist/server.js"
     },
     {
@@ -2907,8 +2908,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/store.js",
-      "bytes": 205456,
-      "sha256": "2edc473fc21a9fe261df9256d9a201ef051bca3bd258f11061c8b66dd4ef8841",
+      "bytes": 206471,
+      "sha256": "9970864c99db69c3ec1b0f46e36d2e0041c7c240cdda6422f9c3dbac1cd0cc93",
       "source": "resources/app.asar::node_modules/@harness/server/dist/store.js"
     },
     {
@@ -2937,8 +2938,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/terminal.js",
-      "bytes": 28461,
-      "sha256": "1172a4d44158c0f5bf6334a6bf3d52126924fada91b646630eea92e1569edd9c",
+      "bytes": 28703,
+      "sha256": "d055e259e7162ba1da482576d918144e96b5abad97cc276098e577c94a6d34a9",
       "source": "resources/app.asar::node_modules/@harness/server/dist/terminal.js"
     },
     {
@@ -2973,8 +2974,8 @@
     },
     {
       "path": "asar/node_modules/@harness/server/dist/voice.js",
-      "bytes": 1284,
-      "sha256": "cb6dc871cbe03fe62873bde7d8899be5f9b7d727b8fde98e24b5c1abc5548fe6",
+      "bytes": 1876,
+      "sha256": "ef65b58925f43c81d795e089159246ef6f046eb2c97f3adb277bc740d1f635f8",
       "source": "resources/app.asar::node_modules/@harness/server/dist/voice.js"
     },
     {
@@ -3015,9 +3016,9 @@
     },
     {
       "path": "asar/package.json",
-      "source": "resources/app.asar::package.json",
       "bytes": 496,
-      "sha256": "f2d3a46c5645440615e0469cc4f7ae63ff1515a61cbba7d34226f4e2ad944e80"
+      "sha256": "2a800c534da4f2d3a468afa73cb8824368b55193beabe8efffeb622381b73720",
+      "source": "resources/app.asar::package.json"
     },
     {
       "path": "resources/default-skills/.claude-plugin/plugin.json",
@@ -3027,8 +3028,8 @@
     },
     {
       "path": "resources/default-skills/skills.json",
-      "bytes": 3075,
-      "sha256": "c695c9943bcac5e1e4edc7b1189c64773f37e6d90c66579ad2de382990803db8",
+      "bytes": 3288,
+      "sha256": "e918d7c33f9818891f9ddfe99827dd6ebc566a0ce5c67297fff608a7de0ff2c9",
       "source": "resources/default-skills/skills.json"
     },
     {
@@ -82893,14 +82894,14 @@
     },
     {
       "path": "resources/web/assets/ComposerVoiceControl-BPCEHBQg.css",
-      "bytes": 2091,
-      "sha256": "e9484d70a336e6fae01f746ce964b728ed1462926e641327988b70502634dd20",
+      "bytes": 2244,
+      "sha256": "5dcd22032ea2a8a013549f40c373ff097cbb6245fdad557fd2dd9bcc304347cd",
       "source": "resources/web/assets/ComposerVoiceControl-BPCEHBQg.css"
     },
     {
       "path": "resources/web/assets/ComposerVoiceControl-Cv2YvIUL.js",
-      "bytes": 12406,
-      "sha256": "162fa5e450bfc3ade86f6878ef6fd955ea91d8104d7b9732b5ab7b6333b46a3a",
+      "bytes": 13290,
+      "sha256": "32b0f36ac2d721662224a35f82fc339cf0514bb5aa4ed43723132cfac40992df",
       "source": "resources/web/assets/ComposerVoiceControl-Cv2YvIUL.js"
     },
     {
@@ -82935,8 +82936,8 @@
     },
     {
       "path": "resources/web/assets/FileTypeIcon-wZ1FByQI.js",
-      "bytes": 9552,
-      "sha256": "b459317747f883d6a480a6a481951023dd4ea091de9933b8ba13c7887aceb74b",
+      "bytes": 10256,
+      "sha256": "9d65cbd5e9dd4cfa475936374d951e3995824b8ee50643f9009f8b70a5785604",
       "source": "resources/web/assets/FileTypeIcon-wZ1FByQI.js"
     },
     {
@@ -83463,8 +83464,8 @@
     },
     {
       "path": "resources/web/assets/Onboarding-Bx0aaqrc.js",
-      "bytes": 27317,
-      "sha256": "3b0903699a1fe7ba48362d912ffd8bd3d20a9a453fe9d426de21061b25278a4b",
+      "bytes": 27833,
+      "sha256": "38508ac608ada2b529e5ad562aae2092ff84e42477c8574c4b8659948d574f3d",
       "source": "resources/web/assets/Onboarding-Bx0aaqrc.js"
     },
     {
@@ -83493,8 +83494,8 @@
     },
     {
       "path": "resources/web/assets/PullRequestsView-Cnb0xbKF.js",
-      "bytes": 82033,
-      "sha256": "0db0444d284effff04e3a9fc7deac6b514cb09f493767c82b50258919d6c94cc",
+      "bytes": 82558,
+      "sha256": "5b1fd01158fdfe165bf2e688f75dddb55adc9735e37f5f26e8173d1fd98a91fd",
       "source": "resources/web/assets/PullRequestsView-Cnb0xbKF.js"
     },
     {
@@ -83541,8 +83542,8 @@
     },
     {
       "path": "resources/web/assets/Settings-CdgxHJV3.js",
-      "bytes": 203530,
-      "sha256": "d7274f8c207227d03aebb05808284e1e512961c2dd02ab52ab8c4a88839ba82e",
+      "bytes": 204311,
+      "sha256": "8626719569f645710e250f086107df22f1aa92321361b0648d255cf652d3f9bc",
       "source": "resources/web/assets/Settings-CdgxHJV3.js"
     },
     {
@@ -83595,8 +83596,8 @@
     },
     {
       "path": "resources/web/assets/Thread-DfWOIudl.js",
-      "bytes": 108616,
-      "sha256": "55bd3108ebdbddb06e874e250a8fb3058a401e09e559a0ce34c92b6ffffb90ae",
+      "bytes": 109734,
+      "sha256": "6c2eafd90c99136572fdb7fddf24015f5830468b03728d4c4b3c2cd800db97d1",
       "source": "resources/web/assets/Thread-DfWOIudl.js"
     },
     {
@@ -83822,6 +83823,24 @@
       "source": "resources/web/assets/carb-fonts.js"
     },
     {
+      "path": "resources/web/assets/carb-points-config.mjs",
+      "bytes": 207,
+      "sha256": "42521c02139dbe719e4e9a5614fa59814e2c556e0070c6196dd146366733c9fc",
+      "source": "resources/web/assets/carb-points-config.mjs"
+    },
+    {
+      "path": "resources/web/assets/carb-points.css",
+      "bytes": 3150,
+      "sha256": "73afb1d029ff20520db10400acee60de7716622bca0c8baee23a0473072bc150",
+      "source": "resources/web/assets/carb-points.css"
+    },
+    {
+      "path": "resources/web/assets/carb-points.mjs",
+      "bytes": 15846,
+      "sha256": "bec51bbf941298c6f124e1d6d8665ac416e80fe2406b4d6f232d3ee0d4e85438",
+      "source": "resources/web/assets/carb-points.mjs"
+    },
+    {
       "path": "resources/web/assets/carb-profile.css",
       "bytes": 4010,
       "sha256": "5464f50d2cc1073f909b3b9d2562ad7c1bec23d8366137a1b21460c578aced70",
@@ -83859,8 +83878,8 @@
     },
     {
       "path": "resources/web/assets/carb-theme.css",
-      "bytes": 3381,
-      "sha256": "60bf28907d977a134d337c6178bbbdc35106cdfef09e9f9a2b6d9c46a3254d62",
+      "bytes": 4199,
+      "sha256": "007b8442be092f635e284a48bdcc35e61ec723373a71c7fd8dbd99fe52320617",
       "source": "resources/web/assets/carb-theme.css"
     },
     {
@@ -84657,8 +84676,8 @@
     },
     {
       "path": "resources/web/assets/index-dY3kjCLH.js",
-      "bytes": 791093,
-      "sha256": "5791c9260880ea489d73da9980a5d7623805a0fa93c2567baeaf277976cfe78c",
+      "bytes": 793157,
+      "sha256": "dae7866c5b6d0194e245a94e115bc9dcfaae9dd27c8997fff7a834511c813205",
       "source": "resources/web/assets/index-dY3kjCLH.js"
     },
     {
@@ -84861,8 +84880,8 @@
     },
     {
       "path": "resources/web/assets/test-api-connections.js",
-      "bytes": 42886,
-      "sha256": "81038cab68927f46a1a9726cc551d96b7c45374da26a5df668ec2a535c0a1d73",
+      "bytes": 44856,
+      "sha256": "2f701a7d86296e25e5cded182c8a5220c63b2bbfaa846b3772ae9286bfc06596",
       "source": "resources/web/assets/test-api-connections.js"
     },
     {
@@ -84897,8 +84916,8 @@
     },
     {
       "path": "resources/web/assets/test-document-workflow.js",
-      "bytes": 12369,
-      "sha256": "73c468c787e4d622adcf9987ce31c5dc235caae88b8f75bd4dc89ea5b10061ce",
+      "bytes": 12593,
+      "sha256": "fea54e001745888fd62fce0b06bf21bcfa3fc78451565d1de2c30499ad4a73b8",
       "source": "resources/web/assets/test-document-workflow.js"
     },
     {
@@ -84909,8 +84928,8 @@
     },
     {
       "path": "resources/web/assets/test-i18n.js",
-      "bytes": 92679,
-      "sha256": "a896b39d3eb5eda6a06f0451f14fa259aa4a5ec0d60c9e8ae27b5482afc88d17",
+      "bytes": 93053,
+      "sha256": "82690e32ac9debdb732b791c78fa6c47ad7ed02c1b73685ac030011221039d6f",
       "source": "resources/web/assets/test-i18n.js"
     },
     {
@@ -84957,9 +84976,105 @@
     },
     {
       "path": "resources/web/index.html",
-      "bytes": 2377,
-      "sha256": "420c99fe893ad611678a9f4e47e69780788e8b0d3a10d8b9b5b4e330843ae2c3",
+      "bytes": 2601,
+      "sha256": "850d0c184b9a31b4a83680916ef8642385e94ca49b6fbc9e6354bf6021a9b2be",
       "source": "resources/web/index.html"
+    },
+    {
+      "path": "asar/dist/carb-apply-update.ps1",
+      "bytes": 2949,
+      "sha256": "29ae9e6e35ea0554e4a65fefb0d4222c48b558b43eba9c4b2e7845e07cb22b52",
+      "source": "resources/app.asar::dist/carb-apply-update.ps1"
+    },
+    {
+      "path": "asar/dist/carb-win-updates.mjs",
+      "bytes": 11922,
+      "sha256": "7ea86823f5519d08ad36e62a5ddd27d20d7d5fcaf68d7d40672e4a32b837ece9",
+      "source": "resources/app.asar::dist/carb-win-updates.mjs"
+    },
+    {
+      "path": "asar/node_modules/@harness/server/dist/carb-user-skills.js",
+      "bytes": 3479,
+      "sha256": "e84add6eb6beb30b55c0f8b274e54eeaea9ce637770a86073237f1f8417735d5",
+      "source": "resources/app.asar::node_modules/@harness/server/dist/carb-user-skills.js"
+    },
+    {
+      "path": "resources/user-skill-packs/binglun-design-studio.zip",
+      "bytes": 19806589,
+      "sha256": "8663fb057c8ddafdd5c5871f7c7cc967b22d2c90e4fa30dd93a506c3e7686a9a",
+      "source": "resources/user-skill-packs/binglun-design-studio.zip"
+    },
+    {
+      "path": "resources/web/assets/carb-update-controls.css",
+      "bytes": 1361,
+      "sha256": "2d4a76bb05538d085b868fa1414d165cf7d668182020bcabfec4362c9bf4fd7a",
+      "source": "resources/web/assets/carb-update-controls.css"
+    },
+    {
+      "path": "resources/web/assets/carb-update-controls.mjs",
+      "bytes": 5766,
+      "sha256": "3f8b1c5b2997a1b741494589778909b3ecaef886b88d7494144ac44000004eac",
+      "source": "resources/web/assets/carb-update-controls.mjs"
+    },
+    {
+      "path": "asar/node_modules/@harness/proc/dist/carb-codex-runtime.js",
+      "bytes": 3866,
+      "sha256": "0988c0c0f15df9cda0fc196f51219c9400fd191d53c8e5eb7c66a2db051565fd",
+      "source": "resources/app.asar::node_modules/@harness/proc/dist/carb-codex-runtime.js"
+    },
+    {
+      "path": "asar/node_modules/@harness/server/dist/windows-dictation.js",
+      "bytes": 2311,
+      "sha256": "27352ecf1f9811de197554559707750f8f3de573c0c50c80ab7db85df1a529d6",
+      "source": "resources/app.asar::node_modules/@harness/server/dist/windows-dictation.js"
+    },
+    {
+      "path": "asar/node_modules/@harness/server/dist/windows-dictation.ps1",
+      "bytes": 2076,
+      "sha256": "382427503c06da8b668f0947746dcd25e7bc3901ed5dc2f07a50cbfcba44d37f",
+      "source": "resources/app.asar::node_modules/@harness/server/dist/windows-dictation.ps1"
+    },
+    {
+      "path": "resources/default-skills/skills/computer-use/SKILL.md",
+      "bytes": 2712,
+      "sha256": "eb28bf8c15d23044ee2f928fd530de351c802cc10980db7a32d9ea32258a1971",
+      "source": "resources/default-skills/skills/computer-use/SKILL.md"
+    },
+    {
+      "path": "resources/default-skills/skills/computer-use/scripts/window.ps1",
+      "bytes": 7725,
+      "sha256": "17855f1ecf7ac89703d25007cd78059d0043962b0faa450d83bbf47a3a911225",
+      "source": "resources/default-skills/skills/computer-use/scripts/window.ps1"
+    },
+    {
+      "path": "resources/web/assets/carb-dictation.mjs",
+      "bytes": 1750,
+      "sha256": "f9f22173422c6882a25826147e01f9b95e85d244de0cb7afcdf8b45089f4e134",
+      "source": "resources/web/assets/carb-dictation.mjs"
+    },
+    {
+      "path": "resources/web/assets/carb-model-catalog.mjs",
+      "bytes": 1663,
+      "sha256": "86dc64d1fd1d3cb7c2225ff983da529954c3afd869f165aa349dd1620f1a130b",
+      "source": "resources/web/assets/carb-model-catalog.mjs"
+    },
+    {
+      "path": "asar/dist/carb-viewed-image-preview.mjs",
+      "bytes": 10054,
+      "sha256": "eeca1e9e2a9e3a7a3716d606140f2a7cde472b4686fd2c2f5dd918c9d83729ad",
+      "source": "resources/app.asar::dist/carb-viewed-image-preview.mjs"
+    },
+    {
+      "path": "asar/dist/carb-viewed-image-snapshot.mjs",
+      "bytes": 8912,
+      "sha256": "f02fdc56b8233383422a460e287592e000796ce2b8a74e8cbc410cbe904cded2",
+      "source": "resources/app.asar::dist/carb-viewed-image-snapshot.mjs"
+    },
+    {
+      "path": "resources/web/assets/carb-github-sign-in.js",
+      "bytes": 10793,
+      "sha256": "a3212bb335bd7d20a09c803572e9abe61736b48992306d38c48e3af1e6eca5af",
+      "source": "resources/web/assets/carb-github-sign-in.js"
     }
   ]
 }

@@ -23,5 +23,6 @@ export function patchApiEffort(source) {
 }
 
 export function patchModelEffortRenderer(source) {
+  if (source.includes('connectionModels as __carbConnectionModels')) return source;
   return replace(source, 'defaultModel?[{id:connection.defaultModel,displayName:connection.defaultModel,isDefault:!0,reasoningEfforts:[],serviceTiers:[]}]', 'defaultModel?[{id:connection.defaultModel,displayName:connection.defaultModel,isDefault:!0,reasoningEfforts:[`auto`,`low`,`medium`,`high`],defaultReasoningEffort:`auto`,serviceTiers:[]}]');
 }

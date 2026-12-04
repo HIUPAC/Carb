@@ -26,7 +26,8 @@ function patchTerminal(source) {
   const marker = '// Carb: command terminals retain readable dimensions while their pane is hidden.';
   if (source.includes(marker)) {
     assert(source.includes('terminalDimensions(columns, rows, entry.command)') &&
-      source.includes('command: args.length > 0') && source.includes('cols: dimensions.columns'),
+      (source.includes('command: args.length > 0') || source.includes('const command = executable !== undefined || args.length > 0;')) &&
+      source.includes('cols: dimensions.columns'),
     'Incomplete CLI terminal dimensions patch');
     return source;
   }

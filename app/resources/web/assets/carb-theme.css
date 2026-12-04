@@ -101,3 +101,30 @@
     color-mix(in srgb, var(--attention) 64%, var(--surface-3)) 28%,
     color-mix(in srgb, var(--attention) 42%, var(--surface-3)) 72%, transparent);
 }
+
+/* App regions are evaluated in native window coordinates. Keep the two
+   scrolling, interactive panes below the draggable settings title bar. */
+.shell:not(.is-macos) .settings__sidebar {
+  margin-top: var(--titlebar-h);
+  padding-top: 10px;
+}
+@media (width > 700px) {
+  .shell:not(.is-macos) .settings__main { margin-top: var(--titlebar-h); }
+  .shell:not(.is-macos) .settings__content { padding-top: 48px; }
+}
+@media (width <= 700px) {
+  .shell:not(.is-macos) .settings__sidebar { padding-top: 8px; }
+}
+
+.queue-writer-wait {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0 7px;
+  border-bottom: 1px solid var(--queue-line);
+  color: var(--queue-text);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+.queue-writer-wait .queue-row__steer { flex-shrink: 0; }

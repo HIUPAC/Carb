@@ -5,11 +5,13 @@ Download or use a local Carb release archive, verify it, and prepare .build/.
 .EXAMPLE
 pwsh -File .\scripts\prepare-payload.ps1
 .EXAMPLE
-pwsh -File .\scripts\prepare-payload.ps1 -ArchivePath C:\Downloads\Carb-5.6.12-win-x64-portable.zip
+pwsh -File .\scripts\prepare-payload.ps1 -ArchivePath C:\Downloads\Carb-5.6.15-win-x64-portable.zip
 #>
 [CmdletBinding()]
 param(
-    [string] $ArchivePath
+    [string] $ArchivePath,
+    [ValidatePattern('^\d+\.\d+\.\d+$')]
+    [string] $ReleaseVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,21 +23,29 @@ if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     throw "Release manifest not found: $manifestPath"
 }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
-$version = [string] $manifest.version
+$version = $ReleaseVersion ? $ReleaseVersion : [string] $manifest.version
 if ($version -notmatch '^\d+\.\d+\.\d+$') {
     throw 'The release manifest must contain a numeric three-part version.'
 }
 $payloadName = "Carb-$version"
 $expectedFilename = "Carb-$version-win-x64-portable.zip"
-if ([string] $manifest.portable.filename -cne $expectedFilename) {
+if ($version -eq $manifest.version -and [string] $manifest.portable.filename -cne $expectedFilename) {
     throw "Unexpected portable filename in the release manifest; expected $expectedFilename."
 }
 $expectedHash = [string] $manifest.portable.sha256
+if ($version -ne $manifest.version) {
+    $checksumFile = Join-Path $repositoryRoot "release/$expectedFilename.sha256"
+    $checksum = (Get-Content -Raw -LiteralPath $checksumFile).Trim() -split '\s+', 2
+    if ($checksum.Length -ne 2 -or $checksum[1] -cne $expectedFilename) {
+        throw "Invalid archived checksum for $expectedFilename"
+    }
+    $expectedHash = $checksum[0]
+}
 if ($expectedHash -notmatch '^[a-fA-F0-9]{64}$') {
     throw 'The portable SHA-256 in the release manifest is missing or invalid.'
 }
 $officialUrl = "https://github.com/HIUPAC/Carb/releases/download/v$version/$expectedFilename"
-if ([string] $manifest.portable.url -cne $officialUrl) {
+if ($version -eq $manifest.version -and [string] $manifest.portable.url -cne $officialUrl) {
     throw "The portable URL must identify the official HIUPAC/Carb release asset: $officialUrl"
 }
 

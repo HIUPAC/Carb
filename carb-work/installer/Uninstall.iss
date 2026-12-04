@@ -32,13 +32,26 @@ function OpenExistingFile(FileName: String; Access, ShareMode, Security,
   Creation, Flags, TemplateFile: LongWord): LongWord;
   external 'CreateFileW@kernel32.dll stdcall';
 
-function CanCreateCarbShortcut(const ShortcutPath: String): Boolean;
+function CarbPortableUpdate: Boolean;
 var
-  Shell, Shortcut: Variant;
-  Target: String;
+  Index: Integer;
 begin
   Result := False;
-  if WizardNoIcons then Exit;
+  for Index := 1 to ParamCount do
+    if CompareText(ParamStr(Index), '/CARBPORTABLE') = 0 then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;
+
+function CanCreateCarbShortcut(const ShortcutPath: String): Boolean;
+var
+  Shell, Shortcut, Folder, Item: Variant;
+  Target, ShortcutAppId: String;
+begin
+  Result := False;
+  if CarbPortableUpdate or WizardNoIcons then Exit;
   if not FileExists(ShortcutPath) then
   begin
     Result := True;
@@ -49,6 +62,14 @@ begin
     Shortcut := Shell.CreateShortcut(ShortcutPath);
     Target := Shortcut.TargetPath;
     Result := CompareText(Target, ExpandConstant('{app}\Carb.exe')) = 0;
+    if not Result and (CompareText(ExtractFileName(Target), 'Carb.exe') = 0) and not FileExists(Target) then
+    begin
+      Shell := CreateOleObject('Shell.Application');
+      Folder := Shell.NameSpace(ExtractFileDir(ShortcutPath));
+      Item := Folder.ParseName(ExtractFileName(ShortcutPath));
+      ShortcutAppId := Item.ExtendedProperty('System.AppUserModel.ID');
+      Result := ShortcutAppId = '{#CarbAppUserModelId}';
+    end;
   except
     Log('Could not inspect the existing shortcut at ' + ShortcutPath + ': ' + GetExceptionMessage);
   end;
@@ -59,7 +80,7 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   TargetName: AnsiString;
 begin
-  if CurStep <> ssPostInstall then Exit;
+  if (CurStep <> ssPostInstall) or CarbPortableUpdate then Exit;
   TargetName := ExtractFileName(ExpandConstant('{uninstallexe}'));
   if not SaveStringToFile(ExpandConstant('{app}\uninstall-target.txt'), TargetName, False) then
     RaiseException(CustomMessage('WriteUninstallTargetFailed'));

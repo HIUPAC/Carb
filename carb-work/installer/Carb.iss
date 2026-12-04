@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "5.6.14"
+  #define AppVersion "5.6.15"
 #endif
 #ifndef PayloadDir
   #error PayloadDir must identify the complete Carb application directory.
@@ -41,6 +41,7 @@ OutputBaseFilename=Carb-Setup-{#AppVersion}-win-x64
 SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\Carb.exe
 UninstallDisplayName=Carb
+Uninstallable=not CarbPortableUpdate
 WizardStyle=modern
 Compression=lzma2/normal
 SolidCompression=yes

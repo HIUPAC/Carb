@@ -1,0 +1,26 @@
+{
+  "version": "5.6.15",
+  "tag": "v5.6.15",
+  "platform": "windows-x64",
+  "installer": {
+    "filename": "Carb-Setup-5.6.15-win-x64.exe",
+    "sha256": "e2362455000a04b46239c77ed99e3d4c6e5f124fb276817f37d4e2306afdfecb",
+    "bytes": 183150147,
+    "url": "https://github.com/HIUPAC/Carb/releases/download/v5.6.15/Carb-Setup-5.6.15-win-x64.exe",
+    "signatureStatus": "NotSigned",
+    "parts": []
+  },
+  "portable": {
+    "filename": "Carb-5.6.15-win-x64-portable.zip",
+    "sha256": "5871097d03a46a2923b5e9d0883dc1876283fc35aad52a3134c7b04ce0de8dd5",
+    "bytes": 231713345,
+    "url": "https://github.com/HIUPAC/Carb/releases/download/v5.6.15/Carb-5.6.15-win-x64-portable.zip",
+    "rootDirectory": "Carb-5.6.15",
+    "files": 14052
+  },
+  "distribution": {
+    "host": "github",
+    "releasePage": "https://github.com/HIUPAC/Carb/releases/tag/v5.6.15",
+    "giteeReleasePage": "https://gitee.com/hiupac/card/releases/tag/v5.6.15"
+  }
+}

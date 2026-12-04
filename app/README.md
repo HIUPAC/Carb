@@ -1,6 +1,6 @@
-# Carb 5.6.14 发布代码快照
+# Carb 5.6.15 发布代码快照
 
-本目录保存 Carb 5.6.14 Windows 发行载荷中的应用 JavaScript、界面资源与内置技能，供阅读、审查和维护。它是发布代码快照，**不是原作者的 TypeScript / TSX 源码工程**；未提供原始工作区、完整构建配置、源映射或上游根锁文件。压缩后的界面分块按发行原样保留，不能据此承诺运行 npm install 后直接编译整个应用。
+本目录保存 Carb 5.6.15 Windows 发行载荷中的应用 JavaScript、界面资源与内置技能，供阅读、审查和维护。它是发布代码快照，**不是原作者的 TypeScript / TSX 源码工程**；未提供原始工作区、完整构建配置、源映射或上游根锁文件。压缩后的界面分块按发行原样保留，不能据此承诺运行 npm install 后直接编译整个应用。
 
 | 路径 | 来源与范围 |
 | --- | --- |
@@ -8,6 +8,7 @@
 | asar/node_modules/@harness | 同一 ASAR 内的应用业务包；不含其他第三方 node_modules |
 | resources/web | 当前发行包的完整 Web 界面资源 |
 | resources/default-skills | 当前发行包的完整内置技能资源，排除 Python 缓存 |
+| resources/user-skill-packs | 随发行包提供的设计技能归档 |
 | snapshot-manifest.json | 每个导出文件的字节数、SHA-256 与逻辑来源，以及原 ASAR 的摘要 |
 
 ASAR 将部分设计参考资源放在 app.asar.unpacked。本快照补齐其中的两个文本文件，目标路径仍在 asar 下：

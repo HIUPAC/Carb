@@ -32,6 +32,11 @@ try {
   const models = await readFile(path.join(root, 'verification/backend-app/node_modules/@harness/server/dist/model-connections.js'), 'utf8');
   assert.match(patchModelConnections(models), /reasoningEfforts: \['auto', 'low', 'medium', 'high'\]/);
   const renderer = await readFile(path.join(root, 'overlay/resources/web/assets/index-dY3kjCLH.js'), 'utf8');
-  assert.match(patchModelEffortRenderer(renderer), /reasoningEfforts:\[`auto`,`low`,`medium`,`high`\]/);
+  if (renderer.includes('connectionModels as __carbConnectionModels')) {
+    const { connectionModels } = await import('../overlay/resources/web/assets/carb-model-catalog.mjs');
+    assert.deepEqual(connectionModels([], 'fixture')[0].reasoningEfforts, ['auto', 'low', 'medium', 'high']);
+  } else {
+    assert.match(patchModelEffortRenderer(renderer), /reasoningEfforts:\[`auto`,`low`,`medium`,`high`\]/);
+  }
   console.log('Model effort request mapping, per-turn update, persistence and model picker: passed');
 } finally { await rm(tmp, { recursive: true, force: true }); }

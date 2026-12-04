@@ -53,8 +53,16 @@ for (const kind of ['installer', 'portable']) {
   const sidecar = await readFile(path.join(root, 'release', asset.filename + '.sha256'), 'utf8');
   assert.equal(sidecar.trim(), asset.sha256 + '  ' + asset.filename);
 }
+assert.equal(release.distribution.host, 'github');
+assert.equal(release.distribution.releasePage, 'https://github.com/HIUPAC/Carb/releases/tag/' + release.tag);
+assert.deepEqual(release, JSON.parse(await readFile(path.join(root, `release/windows-x64-${version}.json`), 'utf8')));
 const payloadManifest = release.installer.filename.replace(/\.exe$/, '.manifest.json');
 const payload = JSON.parse(await readFile(path.join(root, 'release', payloadManifest), 'utf8'));
+const checksums = await readFile(path.join(root, 'release/SHA256SUMS.txt'), 'utf8');
+assert.deepEqual(checksums.trim().split(/\r?\n/), [
+  ...[release.installer, release.portable].map(asset => asset.sha256 + '  ' + asset.filename),
+  sha256(await readFile(path.join(root, 'release', payloadManifest))) + '  ' + payloadManifest,
+]);
 assert.equal(payload.version, release.version);
 assert.equal(payload.installer, release.installer.filename);
 assert.equal(payload.bytes, release.installer.bytes);
@@ -77,7 +85,7 @@ for (const record of manifest.files) {
 
 const documents = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
   'app/README.md', 'carb-work/README.md', 'docs/BUILD.md',
-  'docs/LICENSING.md', 'THIRD_PARTY_NOTICES.md'];
+  'docs/LICENSING.md', `docs/RELEASE-v${version}.md`, 'THIRD_PARTY_NOTICES.md'];
 let localLinks = 0;
 for (const filename of documents) {
   const full = path.join(root, filename);

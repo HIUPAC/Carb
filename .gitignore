@@ -9,6 +9,7 @@
 /carb-work/.stage-carb-*/
 *.exe
 *.zip
+!app/resources/user-skill-packs/binglun-design-studio.zip
 *.log
 **/__pycache__/
 *.py[cod]

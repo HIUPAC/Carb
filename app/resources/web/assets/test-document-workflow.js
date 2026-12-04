@@ -120,7 +120,7 @@ export function installDocumentWorkflow({ rpc, openConnections }) {
       status.textContent = message;
       status.classList.toggle('is-error', error);
     };
-    const loadModels = async () => {
+    const loadModels = async (preferCached = true) => {
       const selected = connections.find(item => item.id === connection.value);
       const request = ++selectionRequest;
       const preferred = preferredModels.get(selected?.id) ?? selected?.defaultModel;
@@ -132,16 +132,19 @@ export function installDocumentWorkflow({ rpc, openConnections }) {
       show(t('Loading models…', '正在获取模型…'));
       let entries = [];
       let error;
+      let stale = false;
       try {
-        const result = await rpc('connections.models', { connectionId: selected.id });
+        const result = await rpc('connections.models', { connectionId: selected.id, preferCached });
+        stale = Boolean(result.stale);
         entries = result.models.map(item => ({ id: item.id, label: item.displayName === item.id ? item.id : `${item.displayName} · ${item.id}` }));
       } catch (failure) { error = failure; }
       if (!dialog.open || request !== selectionRequest) return;
       const manual = selected.defaultModel;
-      if (manual && !entries.some(entry => entry.id === manual)) entries.unshift({ id: manual, label: manual });
+      if (manual && !entries.some(entry => entry.id === manual)) entries.push({ id: manual, label: manual });
       const current = entries.some(entry => entry.id === preferred) ? preferred : entries.length === 1 ? entries[0].id : undefined;
       selectValue(model, entries, t('Choose a model', '选择模型'), current);
       show(error ? t('The live list is unavailable. Check the connection in Settings.', '暂时无法获取实时列表，请到 API 连接检查配置。')
+        : stale ? t('Showing the last model list for this connection.', '当前显示此连接上次获取的模型列表。')
         : entries.length ? '' : t('No models returned. Set a model ID in API connections.', '服务商未返回模型，可到 API 连接填写模型 ID。'), Boolean(error));
       loadingModels = false;
       update();
@@ -150,7 +153,7 @@ export function installDocumentWorkflow({ rpc, openConnections }) {
     connection.addEventListener('change', () => void loadModels());
     model.addEventListener('change', () => { if (model.value) preferredModels.set(connection.value, model.value); update(); });
     project.addEventListener('change', update);
-    refresh.addEventListener('click', () => void loadModels());
+    refresh.addEventListener('click', () => void loadModels(false));
     cancel.addEventListener('click', () => dialog.close());
     setup.addEventListener('click', () => { dialog.close(); void openConnections(); });
     dialog.addEventListener('cancel', event => { if (submitting) event.preventDefault(); });

@@ -134,6 +134,30 @@ export function patchTaskWebFile(relativePath, source) {
     if (source.includes('pdf:`document`')) return source;
     return replaceOnce(source, 'var e={tsx:', 'var e={pdf:`document`,doc:`document`,docx:`document`,ppt:`document`,pptx:`document`,xls:`document`,xlsx:`document`,zip:`archive`,mp4:`video`,mp3:`audio`,tsx:', 'Document file types');
   }
+  if (name === 'FileTypeIcon-wZ1FByQI.js') {
+    const lastIcon = 'code:{kind:`code`,Icon:E}';
+    const mediaIcons = `document: { kind: 'document', Icon: D },
+  archive: { kind: 'archive', Icon: o('outline', 'archive', 'Archive', [
+    ['path', { d: 'M3 4h18v4H3z M5 8v12h14V8 M9 12h6', key: 'archive' }]
+  ]) },
+  video: { kind: 'video', Icon: o('outline', 'video', 'Video', [
+    ['rect', { x: 3, y: 5, width: 18, height: 14, rx: 2, key: 'frame' }],
+    ['path', { d: 'M10 9l5 3-5 3z', key: 'play' }]
+  ]) },
+  audio: { kind: 'audio', Icon: o('outline', 'music', 'Music', [
+    ['path', { d: 'M9 17V5l11-2v12 M9 9l11-2', key: 'notes' }],
+    ['ellipse', { cx: 6, cy: 17, rx: 3, ry: 2, key: 'left' }],
+    ['ellipse', { cx: 17, cy: 15, rx: 3, ry: 2, key: 'right' }]
+  ]) }`;
+    if (!source.includes(mediaIcons)) {
+      source = replaceOnce(source, lastIcon + '};function M', lastIcon + ',\n  ' + mediaIcons + '\n};function M', 'File-reference icons');
+    }
+    const lookup = 'let kind = s(e), t = Object.hasOwn(j, kind) ? j[kind] : j.code, n = t.Icon;';
+    if (!source.includes(lookup)) {
+      source = replaceOnce(source, 'let t=j[s(e)??`code`],n=t.Icon;', lookup, 'File-reference icon fallback');
+    }
+    return source;
+  }
   if (name === 'test-ux-enhancements.js') {
     if (source.includes('carb-preflight-choice')) return source;
     source = replaceOnce(source, 'const label = document.createElement("label");', 'const label = document.createElement(field.options?.length ? "div" : "label");', 'Accessible preflight choice wrapper');
@@ -320,7 +344,7 @@ export function patchTaskNativeFile(relativePath, source) {
 }
 
 export const taskNativePaths = ['dist/main.js', 'dist/preload.cjs', 'node_modules/@harness/server/dist/orchestrator.js', 'node_modules/@harness/server/dist/api-runtime.js', 'node_modules/@harness/adapter-codex/dist/adapter.js', 'node_modules/@harness/server/dist/prompt-optimizer.js'];
-export const taskWebPaths = ['assets/Thread-DfWOIudl.js', 'assets/CompletedMarkdown-BRgznyWz.js', 'assets/file-reference-Do6RcPXZ.js', 'assets/test-ux-enhancements.js'];
+export const taskWebPaths = ['assets/Thread-DfWOIudl.js', 'assets/CompletedMarkdown-BRgznyWz.js', 'assets/file-reference-Do6RcPXZ.js', 'assets/FileTypeIcon-wZ1FByQI.js', 'assets/test-ux-enhancements.js'];
 
 async function main() {
   const args = process.argv.slice(2);

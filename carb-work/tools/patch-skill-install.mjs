@@ -77,20 +77,28 @@ export function patchSkillOrchestrator(source) {
     if (!match) throw new Error('global skill import: installer import not found');
     source = source.replace(match[0], `${match[0]}\nimport { listGlobalSkills, globalSkillCatalog } from './carb-global-skills.js';`);
   }
-  source = replaceUnlessPresent(source, '        const bundled = this.#bundledSkills().skills;', '        const bundled = this.#bundledSkills().skills;\n        const global = await listGlobalSkills();', 'const global = await listGlobalSkills();', 'global skill inventory');
-  source = replaceUnlessPresent(source,
-    '        const local = control.capabilities.agentsSkillsDir\n            ? await listLocalSkills(projectPath)\n            : undefined;',
-    '        const local = projectPath && control.capabilities.agentsSkillsDir\n            ? await listLocalSkills(projectPath)\n            : undefined;',
-    'const local = projectPath && control.capabilities.agentsSkillsDir',
-    'global skill inventory local workspace guard');
-  source = replaceUnlessPresent(source,
-    '        const global = await listGlobalSkills();\n        if (!control.listSkills) {',
-    '        const global = await listGlobalSkills();\n        // A workspace is optional for Crab-wide skills. Provider and local inventories need a cwd, so\n        // return the global catalog directly instead of calling either with an undefined path.\n        if (!projectPath) {\n            return { capabilities: NO_SKILL_CAPABILITIES, skills: mergeSkills(global.skills, bundled), errors: [...global.errors] };\n        }\n        if (!control.listSkills) {',
-    'return { capabilities: NO_SKILL_CAPABILITIES, skills: mergeSkills(global.skills, bundled)',
-    'global skill inventory without project');
-  source = replaceUnlessPresent(source, 'return { ...own, skills: mergeSkills(own.skills, bundled) };', 'return { ...own, skills: mergeSkills(mergeSkills(own.skills, global.skills), bundled), errors: [...own.errors, ...global.errors] };', 'global.skills), bundled)', 'global no-vendor merge');
-  source = replaceUnlessPresent(source, 'skills: mergeSkills(mergeSkills(vendor.skills, local?.skills ?? []), bundled),', 'skills: mergeSkills(mergeSkills(mergeSkills(vendor.skills, local?.skills ?? []), global.skills), bundled),', 'global.skills), bundled)', 'global vendor merge');
-  source = replaceUnlessPresent(source, 'errors: [...vendor.errors, ...(local?.errors ?? [])],', 'errors: [...vendor.errors, ...(local?.errors ?? []), ...global.errors],', '...global.errors]', 'global vendor errors');
+  if (!source.includes("from './carb-user-skills.js'")) {
+    source = source.replace("import { listGlobalSkills, globalSkillCatalog }", "import { globalSkillsRoot, listGlobalSkills, globalSkillCatalog }");
+    source = replaceOne(source, "import { isDefaultSkillId, loadDefaultSkills }", "import { userVisibleSkills, withoutBundledCommands } from './carb-user-skills.js';\nimport { isDefaultSkillId, loadDefaultSkills }", 'user skill visibility');
+  }
+  source = replaceMethod(source, '    async listSkills(provider, projectPath) {', '    /** Read once per server:', `    async listSkills(provider, projectPath) {
+        const control = this.#controls.forProvider(provider);
+        const global = await listGlobalSkills();
+        if (!projectPath) return { capabilities: NO_SKILL_CAPABILITIES, ...global };
+        const local = control.capabilities.agentsSkillsDir ? await listLocalSkills(projectPath) : undefined;
+        if (control.listSkills) this.watchProvider(provider, projectPath, ['skills']);
+        const vendor = control.listSkills ? await control.listSkills(projectPath) : undefined;
+        const files = mergeSkills(global.skills, mergeSkills(vendor?.skills ?? [], local?.skills ?? []));
+        return {
+            capabilities: vendor?.capabilities ?? (local ? LOCAL_SKILL_CAPABILITIES : NO_SKILL_CAPABILITIES),
+            skills: userVisibleSkills(files, this.#defaultSkillsRoot, globalSkillsRoot()),
+            errors: [...(vendor?.errors ?? []), ...(local?.errors ?? []), ...global.errors],
+        };
+    }
+`, 'list user-installed skills');
+  source = replaceUnlessPresent(source, 'async listCommands(provider, projectPath, threadId)', 'async listCommands(provider, projectPath, threadId, includeBundled = false)', 'threadId, includeBundled = false)', 'separate composer visibility');
+  source = replaceUnlessPresent(source, '            ? this.#withBundledCommands(inventory)', '            ? (includeBundled ? this.#withBundledCommands(inventory) : withoutBundledCommands(inventory, this.#bundledSkills().commands))', 'withoutBundledCommands(inventory,', 'hide shipped slash commands');
+  source = replaceUnlessPresent(source, 'this.listCommands(entry.thread.provider, entry.projectPath, threadId)', 'this.listCommands(entry.thread.provider, entry.projectPath, threadId, true)', 'this.listCommands(entry.thread.provider, entry.projectPath, threadId, true)', 'preserve explicit command execution');
   source = replaceUnlessPresent(source, "const catalog = bundled && !native ? bundled.catalog : '';", "const catalog = [bundled && !native ? bundled.catalog : '', skills ? globalSkillCatalog() : ''].filter(Boolean).join('\\n\\n');", 'skills ? globalSkillCatalog()', 'global session catalog');
   return source;
 }
