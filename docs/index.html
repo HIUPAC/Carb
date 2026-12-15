@@ -12,9 +12,9 @@
   <title>Carb · 从想法到成果的 AI 工作台</title>
   <link rel="canonical" href="https://houpac.top/">
   <link rel="icon" href="./carb-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/site.css?v=20261120-layout">
+  <link rel="stylesheet" href="./assets/site.css?v=570">
   <link rel="stylesheet" href="./assets/contacts.css?v=20261120-layout">
-  <script src="./assets/site.js?v=20261120-layout" defer></script>
+  <script src="./assets/site.js?v=570" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -45,7 +45,7 @@
           <p class="hero-copy">用自然语言交代任务，让 AI 整理资料、写文档或维护代码。随时检查改动，把成果留在你的项目里。</p>
           <div class="actions">
             <a class="button button-primary" href="./workbench/">打开网页工作台</a>
-            <a class="button button-quiet" data-download-modal="download" aria-haspopup="dialog" href="https://github.com/HIUPAC/Carb/releases">下载 Windows 版</a>
+            <a class="button button-quiet" data-download-modal="download" aria-haspopup="dialog" href="https://github.com/HIUPAC/Carb/releases">下载 Carb</a>
           </div>
         </div>
         <figure class="hero-figure">
@@ -65,7 +65,7 @@
       <div class="wrap entry-options">
         <div class="entry-intro"><h2>选择运行方式</h2><p>从浏览器开始，或在本地项目里工作。</p></div>
         <a class="entry-option" href="#ways"><span class="entry-kind">网页工作台</span><span>导入文件，连接你选的模型</span></a>
-        <a class="entry-option" href="#releases"><span class="entry-kind">Windows 桌面版</span><span>安装版、便携版与版本记录</span></a>
+        <a class="entry-option" href="#releases"><span class="entry-kind">下载应用</span><span>Windows、macOS 和 Android</span></a>
       </div>
     </section>
 
@@ -88,7 +88,7 @@
 
     <section class="section" id="ways" aria-labelledby="ways-title"><div class="wrap" id="workbench"><div class="section-heading"><div><span class="section-label">选择适合你的入口</span><h2 id="ways-title">在网页里开始，在项目里继续。</h2></div><p class="section-intro">根据手头的任务选择运行环境。模型服务、工具与云资源按你的配置连接。</p></div>
       <div class="mode-grid"><article class="mode-card"><span class="section-label">网页版</span><h3>打开浏览器，就有工作的位置。</h3><p>创建项目和会话，导入文件，连接模型，读取与搜索文本，审查和下载修改后的成果。启用 Markdown 技能说明，也可以连接支持跨域访问的 HTTPS MCP 服务。</p><p>会话和项目保存在当前浏览器。模型密钥与 MCP 令牌仅在当前页面打开期间保留。</p><a class="text-link" href="./workbench/">进入网页工作台</a></article>
-      <article class="mode-card"><span class="section-label">Windows 桌面版</span><h3>围绕本机文件夹持续工作。</h3><p>打开本地项目，连接 API 服务或独立 CLI，在文件、终端、变更审查之间衔接任务。按需要管理技能包、MCP、外观与用户资料。</p><p>提供 Windows x64 安装版与完整便携包，可在发行页选择版本和校验资料。</p><a class="text-link" data-download-modal="download" aria-haspopup="dialog" href="https://github.com/HIUPAC/Carb/releases">查看下载入口</a></article></div>
+      <article class="mode-card"><span class="section-label">桌面与移动端</span><h3>围绕本机文件夹持续工作。</h3><p>打开本地项目，连接 API 服务或独立 CLI，在文件、终端、变更审查之间衔接任务。按需要管理技能包、MCP、外观与用户资料。</p><p>Windows 提供安装版与便携版。Mac 预览版分别支持 Apple 芯片和 Intel 处理器。Android 版可以在手机上生成文档和整理笔记。</p><a class="text-link" data-download-modal="download" aria-haspopup="dialog" href="https://github.com/HIUPAC/Carb/releases">查看下载入口</a></article></div>
       <div class="cloud-note"><div><h3>需要运行终端或 CLI？</h3><p>在网页工作台的「终端」里，用自己的 E2B 密钥启动最长 15 分钟的 Linux 会话，或登录 GitHub 创建 Codespace。可以交互输入命令、调整终端大小、启动 Codex CLI 或 Claude Code。模型账号和云资源使用各自的配额。</p></div><a class="text-link" href="./workbench/?view=terminal">打开云端终端</a></div>
     </div></section>
 
@@ -105,7 +105,7 @@
 <li><span>2</span><div><h4>导入文件，建立项目上下文</h4><p>导入文件或文件夹，也可以新建项目文件。第一次可以从一份 README 或几段资料开始。</p></div></li>
 <li><span>3</span><div><h4>说清目标和期望输出</h4><p>说明输入资料、要做的事和输出文件名。Carb 可读取与搜索项目文本，并提交文件改动供你检查。</p></div></li>
 <li><span>4</span><div><h4>审查改动，保存成果</h4><p>在「审查」中比较差异，确认后应用，再下载文件。在支持的浏览器中，也可授权写回项目目录。</p></div></li>
-</ol><div class="prompt-example"><span>试着这样说</span><p>“阅读这个项目的 README，整理一份新手上手清单，保存为 getting-started.md，并告诉我还缺哪些信息。”</p></div><div class="guide-tip"><strong>使用 Windows 桌面版</strong><p>在 Releases 选择安装包，或解压完整便携包。打开 Carb 后配置模型服务或独立 CLI，选择本地项目，再按提示处理授权和检查成果。</p></div></section>
+</ol><div class="prompt-example"><span>试着这样说</span><p>“阅读这个项目的 README，整理一份新手上手清单，保存为 getting-started.md，并告诉我还缺哪些信息。”</p></div><div class="guide-tip"><strong>在设备上使用 Carb</strong><p>选择设备对应的安装包。在桌面端打开本地项目，连接模型服务或独立 CLI。在 Android 上添加模型服务商，按需授权工作目录和日历。</p></div></section>
 <section aria-labelledby="tab-skill" class="guide-panel" hidden="" id="guide-skill" role="tabpanel" tabindex="0"><div class="guide-panel-heading"><span class="guide-label">SKILL GUIDE</span><span>可复用的任务方法</span></div><h3>把一套好方法，装进工作区。</h3><p class="guide-browser-note"><strong>网页版</strong>在工作台侧栏打开「技能」，导入 SKILL.md 或 Markdown 指南并启用。启用的说明会随任务发送给模型。下方是桌面版技能包的安装方式。</p><ol class="guide-steps"><li><span>1</span><div><h4>准备技能文件</h4><p>准备包含 SKILL.md 的技能文件夹或 ZIP，先阅读技能说明和附带脚本。</p></div></li><li><span>2</span><div><h4>打开设置 → Skills / 技能</h4><p>点击“安装技能”，选择本地 ZIP 或技能文件夹，预览技能内容。</p></div></li><li><span>3</span><div><h4>检查后选择安装</h4><p>核对名称、描述与文件数量，勾选条目再安装。安装到软件全局技能目录，不直接覆盖已有同名技能。</p></div></li><li><span>4</span><div><h4>启用并在任务中调用</h4><p>在技能列表管理启用状态，在对话中点名技能或描述适用任务，并复核输出。</p></div></li></ol><div class="guide-tip"><strong>导入提示</strong><p>技能安装与实际调用是两个步骤。实际调用方式与效果取决于所选 Agent、模型和技能所需运行环境。</p></div></section>
 <section aria-labelledby="tab-mcp" class="guide-panel" hidden="" id="guide-mcp" role="tabpanel" tabindex="0"><div class="guide-panel-heading"><span class="guide-label">MCP GUIDE</span><span>先配置，再检查连接</span></div><h3>把需要的工具，接进任务。</h3><p class="guide-browser-note"><strong>网页版</strong>在侧栏打开「MCP」，填写支持网页跨域访问的 HTTPS 服务地址和可选访问令牌。连接后可测试工具，模型调用时逐次授权。下方是桌面版的服务配置方式。</p><ol class="guide-steps"><li><span>1</span><div><h4>选择项目，打开 MCP servers</h4><p>进入设置中的 MCP servers，选择支持此功能的 Agent / Provider，点击 Add server。</p></div></li><li><span>2</span><div><h4>填写服务标识与 Transport JSON</h4><p>填写 Server ID，可选填写 Display name。按服务说明提供 stdio 启动命令与参数，或 HTTP 服务地址及认证配置。</p></div></li><li><span>3</span><div><h4>保存后检查状态</h4><p>准备好运行环境与授权。支持重载的 Agent 可重载服务；其他情况按提示开始新对话。服务要求 OAuth 时完成授权。</p></div></li><li><span>4</span><div><h4>用小任务验证工具</h4><p>明确指定资料与目标，检查工具返回的信息和最终输出；需要调整时可编辑或删除配置。</p></div></li></ol><div class="guide-tip"><strong>HTTP 配置结构示例</strong><pre><code>{"type":"http","url":"https://你的服务地址/mcp"}</code></pre><p>请替换为服务方提供的真实地址；认证与服务权限按该服务说明配置。</p></div></section>
 </div></div>
@@ -120,7 +120,9 @@
 <details><summary>网页和桌面版适合哪些任务？<span aria-hidden="true">＋</span></summary><p>网页版适合从导入资料、文本处理、审查改动和下载文件开始，命令任务可以连接云环境。桌面版可以直接围绕本机文件夹工作，并使用本机终端、独立 CLI 和相应系统集成。各环境的路径、工具和权限按实际运行方式提供。</p></details>
 <details><summary>可以先看看工作流程吗？<span aria-hidden="true">＋</span></summary><p>可以打开<a href="./demo/">交互演示</a>，切换预设任务，查看文件与差异。演示使用示例数据。准备处理自己的项目时，点击「开始工作」进入工作台。</p></details>
 </div></div></section>
-<section class="section releases" id="releases"><div class="wrap"><div class="section-heading"><div><h2>版本与下载</h2></div><a aria-haspopup="dialog" class="text-link" data-download-modal="releases" href="https://github.com/HIUPAC/Carb/releases" rel="noopener noreferrer" target="_blank">查看所有版本与附件 ↗</a></div><div class="release-list"><article class="release-row"><div><span class="release-version">v5.6.15</span><span class="release-badge">当前发行记录</span><small>Windows x64</small></div><div><h3>缩短并发任务等待</h3><p>减少重复的 Git 检查点、技能文件读取和模型目录请求，加快外接模型的流式回复处理。</p></div><a aria-label="查看 5.6.15 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.15" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article><article class="release-row"><div><span class="release-version">v5.6.14</span><small>Windows x64</small></div><div><h3>桌面稳定性修复</h3><p>修复窗口启动失败与渲染进程崩溃后的恢复，完善本地核心服务启动重试。</p></div><a aria-label="查看 5.6.14 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.14" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article><article class="release-row"><div><span class="release-version">v5.6.13</span><small>2026.11.17 · Windows x64</small></div><div><h3>常用入口，触手可及。</h3><p>设置新增“联系我们”和“检查更新”网页入口，支持中文、日文和英文；同步应用快照、安装包、完整便携包与校验资料。</p></div><a aria-label="查看 5.6.13 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.13" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article><article class="release-row"><div><span class="release-version">v5.6.12</span><small>2026.11.17 · Windows x64</small></div><div><h3>从桌面，开启第一次协作。</h3><p>首次整理发布 Windows 安装版与完整便携包，附应用快照、技能、许可资料和 SHA-256 校验值。</p></div><a aria-label="查看 5.6.12 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.12" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article></div></div></section>
+<section class="section releases" id="releases"><div class="wrap"><div class="section-heading"><div><h2>版本与下载</h2></div><a aria-haspopup="dialog" class="text-link" data-download-modal="releases" href="https://github.com/HIUPAC/Carb/releases" rel="noopener noreferrer" target="_blank">查看所有版本与附件 ↗</a></div><div class="release-list">
+<article class="release-row"><div><span class="release-version">v5.7.0</span><span class="release-badge">最新版本</span><small>2026.12.15</small></div><div><h3>Windows、macOS 与 Android</h3><p>移除应用内积分购买入口，改进 Windows 更新检查。Android 更换模型服务地址或协议时会要求重新输入密钥。</p></div><a aria-haspopup="dialog" data-download-modal="download" aria-label="下载 Carb 5.7.0" href="https://github.com/HIUPAC/Carb/releases/tag/v5.7.0">下载应用 ↓</a></article>
+<article class="release-row"><div><span class="release-version">v5.6.15</span><small>Windows x64</small></div><div><h3>缩短并发任务等待</h3><p>减少重复的 Git 检查点、技能文件读取和模型目录请求，加快外接模型的流式回复处理。</p></div><a aria-label="查看 5.6.15 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.15" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article><article class="release-row"><div><span class="release-version">v5.6.14</span><small>Windows x64</small></div><div><h3>桌面稳定性修复</h3><p>修复窗口启动失败与渲染进程崩溃后的恢复，完善本地核心服务启动重试。</p></div><a aria-label="查看 5.6.14 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.14" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article><article class="release-row"><div><span class="release-version">v5.6.13</span><small>2026.11.17 · Windows x64</small></div><div><h3>常用入口，触手可及。</h3><p>设置新增“联系我们”和“检查更新”网页入口，支持中文、日文和英文；同步应用快照、安装包、完整便携包与校验资料。</p></div><a aria-label="查看 5.6.13 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.13" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article><article class="release-row"><div><span class="release-version">v5.6.12</span><small>2026.11.17 · Windows x64</small></div><div><h3>从桌面，开启第一次协作。</h3><p>首次整理发布 Windows 安装版与完整便携包，附应用快照、技能、许可资料和 SHA-256 校验值。</p></div><a aria-label="查看 5.6.12 发行版" href="https://github.com/HIUPAC/Carb/releases/tag/v5.6.12" rel="noopener noreferrer" target="_blank">查看版本 ↗</a></article></div></div></section>
 <section class="contact-section" id="contacts" aria-labelledby="contact-title" tabindex="-1">
   <div class="wrap">
     <div class="contact-heading-row">
@@ -197,12 +199,20 @@
     <div class="wrap">
       <div class="footer-bottom"><a class="brand" href="#top"><img class="brand-mark" src="./carb-icon.svg" width="36" height="36" alt=""><span>Carb</span></a><div><a href="#releases">版本记录</a><a href="https://gitee.com/hiupac/card" target="_blank" rel="noopener noreferrer">Gitee 仓库</a><a href="https://github.com/HIUPAC/Carb/issues" target="_blank" rel="noopener noreferrer">问题反馈 ↗</a><a href="#top">回到顶部 ↑</a></div></div><p class="footer-disclosure">模型服务、额度与外部工具按所选服务和实际配置提供。网页版文件与会话保存在当前浏览器，云端执行使用对应云服务的配额。</p></div></footer><div aria-describedby="downloadModalDescription" aria-labelledby="downloadModalTitle" aria-modal="true" class="download-modal" hidden="" id="downloadModal" role="dialog">
 <div class="download-dialog">
-<div class="download-dialog-header"><div><p class="download-dialog-eyebrow">CARB DOWNLOADS</p><h2 id="downloadModalTitle">选择下载入口</h2><p class="download-dialog-description" id="downloadModalDescription">选择更适合你的站点，打开 Carb 的下载与版本页面。</p></div><button aria-label="关闭下载入口" class="download-modal-close" data-modal-close="" type="button">×</button></div>
-<div class="download-options">
-<a class="download-option github" href="https://github.com/HIUPAC/Carb/releases" rel="noopener noreferrer" target="_blank"><strong>GitHub</strong><span class="download-option-mark"><i></i>国际站点 · 版本与附件</span><p>适合可以访问 GitHub 的用户，获取最新发行版、安装包和校验资料。</p><span>前往 GitHub ↗</span></a>
-<a class="download-option gitee" href="https://gitee.com/hiupac/card/releases" rel="noopener noreferrer" target="_blank"><strong>Gitee</strong><span class="download-option-mark"><i></i>国内直连 · 镜像入口</span><p>在中国大陆网络环境下可优先尝试，访问 Carb 的国内代码与发布入口。</p><span>前往 Gitee ↗</span></a>
+<div class="download-dialog-header"><div><p class="download-dialog-eyebrow">CARB 5.7.0</p><h2 id="downloadModalTitle">下载 Carb</h2><p class="download-dialog-description" id="downloadModalDescription">选择适合你设备的版本。升级前请退出旧版。</p></div><button aria-label="关闭下载入口" class="download-modal-close" data-modal-close="" type="button">×</button></div>
+<div class="platform-downloads" data-platform-downloads>
+<a href="https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-Setup-5.7.0-win-x64.exe" target="_blank" rel="noopener noreferrer"><strong>Windows</strong><span>x64 安装版</span><small>EXE <span aria-hidden="true">↓</span></small></a>
+<a href="https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-win-x64-portable.zip" target="_blank" rel="noopener noreferrer"><strong>Windows</strong><span>x64 便携版</span><small>ZIP <span aria-hidden="true">↓</span></small></a>
+<a href="https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-mac-arm64.zip" target="_blank" rel="noopener noreferrer"><strong>macOS</strong><span>Apple 芯片 · M 系列</span><small>ZIP <span aria-hidden="true">↓</span></small></a>
+<a href="https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-mac-x64.zip" target="_blank" rel="noopener noreferrer"><strong>macOS</strong><span>Intel 处理器</span><small>ZIP <span aria-hidden="true">↓</span></small></a>
+<a href="https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-android.apk" target="_blank" rel="noopener noreferrer"><strong>Android</strong><span>Android 8.0 及以上</span><small>APK <span aria-hidden="true">↓</span></small></a>
+<p>Windows 安装包未签名。Mac 预览版采用本地签名，尚未通过 Apple 公证。<a href="https://github.com/HIUPAC/Carb/releases/download/v5.7.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">核对 SHA-256 ↗</a></p>
 </div>
-<p class="download-modal-note"><strong>网络提示</strong> GitHub 可能需要 VPN 或其他网络条件；Gitee 通常可以在国内直连。两个入口的版本内容可能存在同步时间差。</p>
+<div class="download-options">
+<a class="download-option github" href="https://github.com/HIUPAC/Carb/releases" rel="noopener noreferrer" target="_blank"><strong>GitHub</strong><span class="download-option-mark"><i></i>全部安装包与校验文件</span><p>下载各平台应用，查看版本说明。</p><span>前往 GitHub ↗</span></a>
+<a class="download-option gitee" href="https://gitee.com/hiupac/card/releases" rel="noopener noreferrer" target="_blank"><strong>Gitee</strong><span class="download-option-mark"><i></i>国内发行页与源码</span><p>查看国内发行记录、校验资料和下载链接。</p><span>前往 Gitee ↗</span></a>
+</div>
+
 </div>
 </div>
 </body>

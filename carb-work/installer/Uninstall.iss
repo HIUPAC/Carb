@@ -252,6 +252,17 @@ begin
   RemoveRegistryValue(HKCU, Compatibility, Executable);
 end;
 
+function ShouldRemoveCarbProfile(const DataDir: String): Boolean;
+begin
+  Result := False;
+  { A tray request uses /SILENT to avoid a duplicate application confirmation.
+    Ask separately about the profile. Automation without a tray request keeps it. }
+  if UninstallSilent and (StrToIntDef(ExpandConstant('{param:CARBWAITPID|0}'), 0) <= 0) then Exit;
+  if not DirExists(DataDir) then Exit;
+  Result := SuppressibleMsgBox(FmtMessage(CustomMessage('RemoveCarbProfilePrompt'), [DataDir]),
+    mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Executable: String;
@@ -259,7 +270,8 @@ begin
   if CurUninstallStep <> usUninstall then Exit;
   Executable := ExpandConstant('{app}\Carb.exe');
   CloseInstalledCarb(Executable);
-  RemoveCarbProfile(Executable, ExpandConstant('{#CarbDataDir}'));
+  if ShouldRemoveCarbProfile(ExpandConstant('{#CarbDataDir}')) then
+    RemoveCarbProfile(Executable, ExpandConstant('{#CarbDataDir}'));
   RemoveCarbRegistry(Executable);
 end;
 

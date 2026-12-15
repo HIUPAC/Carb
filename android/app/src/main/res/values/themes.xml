@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="BaseTheme.Flair" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#FDFDFD</item>
+        <item name="android:colorAccent">#2D72DC</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Flair" parent="BaseTheme.Flair" />
+</resources>

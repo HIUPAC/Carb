@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "product": "Carb",
-  "version": "5.6.15",
+  "version": "5.7.0",
   "snapshotType": "released-application-code-and-resources",
-  "sourceRelease": "Carb-5.6.15",
+  "sourceRelease": "Carb-5.7.0",
   "sourceAsar": {
     "path": "resources/app.asar",
-    "sha256": "b9256e0104d229344766cc1abcfb128274e2402c68726fcdb70723c1144b1079",
-    "headerSha256": "14a192c8130bba899699eca6c7a65a5b501f75a02d8cc1466e04b36d6abb0d41"
+    "sha256": "f73269ae996d8113b283272443517bb8eef2a196246d98008099ffe937d72c1a",
+    "headerSha256": "9ec30531ec057ee80849dfa9a90b9e1122d4568eb40021147b9538d989cbbaa5"
   },
   "scope": {
     "packedAsar": [
@@ -358,8 +358,8 @@
     ],
     "thirdPartyDependencies": "Third-party node_modules, including commercial SDK implementations, are not exported."
   },
-  "fileCount": 14119,
-  "totalBytes": 92033358,
+  "fileCount": 14116,
+  "totalBytes": 92017381,
   "digestScope": "Original release snapshot files only; README.md and snapshot-manifest.json are excluded.",
   "files": [
     {
@@ -3016,8 +3016,8 @@
     },
     {
       "path": "asar/package.json",
-      "bytes": 496,
-      "sha256": "2a800c534da4f2d3a468afa73cb8824368b55193beabe8efffeb622381b73720",
+      "bytes": 495,
+      "sha256": "a713899d2f9d9cab7fc8dd20161578fbbd659f6e3670c1440aca335856628ee9",
       "source": "resources/app.asar::package.json"
     },
     {
@@ -83542,8 +83542,8 @@
     },
     {
       "path": "resources/web/assets/Settings-CdgxHJV3.js",
-      "bytes": 204311,
-      "sha256": "8626719569f645710e250f086107df22f1aa92321361b0648d255cf652d3f9bc",
+      "bytes": 204090,
+      "sha256": "adbecfc938404f98a41a4382e54fce1aeca2551e11cfade33c95c0d1b8e2f6cc",
       "source": "resources/web/assets/Settings-CdgxHJV3.js"
     },
     {
@@ -83821,24 +83821,6 @@
       "bytes": 2194,
       "sha256": "91238fdc2fa63131651e6ee924c1a92cab61c0a2589c961de5cb497ba9ba1bb6",
       "source": "resources/web/assets/carb-fonts.js"
-    },
-    {
-      "path": "resources/web/assets/carb-points-config.mjs",
-      "bytes": 207,
-      "sha256": "42521c02139dbe719e4e9a5614fa59814e2c556e0070c6196dd146366733c9fc",
-      "source": "resources/web/assets/carb-points-config.mjs"
-    },
-    {
-      "path": "resources/web/assets/carb-points.css",
-      "bytes": 3150,
-      "sha256": "73afb1d029ff20520db10400acee60de7716622bca0c8baee23a0473072bc150",
-      "source": "resources/web/assets/carb-points.css"
-    },
-    {
-      "path": "resources/web/assets/carb-points.mjs",
-      "bytes": 15846,
-      "sha256": "bec51bbf941298c6f124e1d6d8665ac416e80fe2406b4d6f232d3ee0d4e85438",
-      "source": "resources/web/assets/carb-points.mjs"
     },
     {
       "path": "resources/web/assets/carb-profile.css",
@@ -84976,8 +84958,8 @@
     },
     {
       "path": "resources/web/index.html",
-      "bytes": 2601,
-      "sha256": "850d0c184b9a31b4a83680916ef8642385e94ca49b6fbc9e6354bf6021a9b2be",
+      "bytes": 2377,
+      "sha256": "420c99fe893ad611678a9f4e47e69780788e8b0d3a10d8b9b5b4e330843ae2c3",
       "source": "resources/web/index.html"
     },
     {
@@ -84988,8 +84970,8 @@
     },
     {
       "path": "asar/dist/carb-win-updates.mjs",
-      "bytes": 11922,
-      "sha256": "7ea86823f5519d08ad36e62a5ddd27d20d7d5fcaf68d7d40672e4a32b837ece9",
+      "bytes": 13242,
+      "sha256": "daed74e3c411e63bb45236756d1882f5442feb806f84d4fa56894f1eeb456e7a",
       "source": "resources/app.asar::dist/carb-win-updates.mjs"
     },
     {
@@ -85006,14 +84988,14 @@
     },
     {
       "path": "resources/web/assets/carb-update-controls.css",
-      "bytes": 1361,
-      "sha256": "2d4a76bb05538d085b868fa1414d165cf7d668182020bcabfec4362c9bf4fd7a",
+      "bytes": 1918,
+      "sha256": "6a4805d5da200a3f462bc944a14bbda1733b61370e072291ea6e21c9eeac3d56",
       "source": "resources/web/assets/carb-update-controls.css"
     },
     {
       "path": "resources/web/assets/carb-update-controls.mjs",
-      "bytes": 5766,
-      "sha256": "3f8b1c5b2997a1b741494589778909b3ecaef886b88d7494144ac44000004eac",
+      "bytes": 7561,
+      "sha256": "ab17ebd327cb9deafe5d0c1a9dbb7ff000be7edf26c85bc978df0e4257340323",
       "source": "resources/web/assets/carb-update-controls.mjs"
     },
     {

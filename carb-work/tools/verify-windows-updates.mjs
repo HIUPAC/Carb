@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createWindowsUpdates, downloadInstaller, newer, releasedInstaller } from '../../app/asar/dist/carb-win-updates.mjs';
+import { createWindowsUpdates, downloadInstaller, getFeed, newer, releasedInstaller } from '../../app/asar/dist/carb-win-updates.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const pieces = [Buffer.from('first verified part'), Buffer.from('and another')];
@@ -18,6 +18,69 @@ const parts = pieces.map((chunk, index) => {
 });
 const manifest = { version, tag, platform: 'windows-x64', distribution: { host: 'gitee', releasePage: repo + 'tag/' + tag },
   installer: { filename: name, sha256: sha(bytes), bytes: bytes.length, url: repo + 'tag/' + tag, parts } };
+const github = 'https://github.com/HIUPAC/Carb/releases/';
+const githubManifest = {
+  ...manifest, distribution: { host: 'github', releasePage: github + 'tag/' + tag },
+  installer: { ...manifest.installer, parts: [], url: github + 'download/' + tag + '/' + name },
+};
+const contents = data => Response.json({ type: 'file', path: 'release/windows-x64-current.json',
+  encoding: 'base64', content: Buffer.from(JSON.stringify(data)).toString('base64') });
+
+test('GitHub single-file releases are pinned to the Carb repo, exact tag, name and size', () => {
+  const release = releasedInstaller(githubManifest, '5.6.16');
+  assert.deepEqual(release.parts, [githubManifest.installer]);
+  for (const url of [githubManifest.installer.url + '?redirect=1',
+    githubManifest.installer.url.replace('HIUPAC', 'other'),
+    githubManifest.installer.url.replace('https:', 'http:'),
+    githubManifest.installer.url.replace(tag, 'latest')]) {
+    assert.throws(() => releasedInstaller({ ...githubManifest, installer: { ...githubManifest.installer, url } }, '5.6.16'));
+  }
+  assert.throws(() => releasedInstaller({ ...githubManifest, distribution: { ...githubManifest.distribution, host: 'constructor' } }, '5.6.16'));
+  assert.throws(() => releasedInstaller({ ...githubManifest, installer: { ...githubManifest.installer, parts } }, '5.6.16'));
+});
+
+test('Missing, stale, broken and untrusted feeds fall back only to the canonical sources', async () => {
+  const bad = { ...githubManifest, installer: { ...githubManifest.installer, url: 'https://example.org/other.exe' } };
+  for (const firstResponse of [Response.error(), contents({ ...manifest, version: '5.6.14', tag: 'v5.6.14' }),
+    new Response('bad json'), contents(bad), new Response('x'.repeat(524289))]) {
+    const visits = [];
+    const result = await getFeed(async (url, options) => {
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.cache, 'no-store');
+      assert(!options.signal.aborted);
+      visits.push(url);
+      return visits.length === 1 ? firstResponse : Response.json(githubManifest);
+    }, new AbortController().signal, '5.6.16');
+    assert.deepEqual(result, githubManifest);
+    assert.deepEqual(visits, ['https://gitee.com/api/v5/repos/hiupac/card/contents/release/windows-x64-current.json?ref=master',
+      'https://raw.githubusercontent.com/HIUPAC/Carb/main/release/windows-x64.json']);
+  }
+  const fallback = await getFeed(async url => url.includes('/raw/master/') ? Response.json(manifest) : Response.error(),
+    new AbortController().signal, '5.6.16');
+  assert.deepEqual(fallback, manifest);
+  await assert.rejects(getFeed(async () => Response.json(bad), new AbortController().signal, '5.6.16'));
+  const controller = new AbortController();
+  let attempts = 0;
+  await assert.rejects(getFeed(async () => { attempts++; controller.abort(); throw new Error('aborted'); },
+    controller.signal, '5.6.16'), { name: 'AbortError' });
+  assert.equal(attempts, 1);
+});
+
+test('A matching Gitee version cannot mask an available GitHub update and works if GitHub is offline', async () => {
+  const previous = JSON.parse(JSON.stringify(githubManifest).replaceAll('5.6.17', '5.6.16'));
+  for (const online of [true, false]) {
+    let attempts = 0;
+    const answer = await getFeed(async url => {
+      attempts++;
+      if (url.includes('/contents/')) return contents(previous);
+      if (online) return Response.json(githubManifest);
+      throw new Error('offline');
+    }, new AbortController().signal, previous.version);
+    assert.equal(attempts, 2);
+    assert.deepEqual(answer, online ? githubManifest : previous);
+  }
+});
 
 test('Only newer stable Carb releases use the publisher release assets', () => {
   assert.equal(newer('5.10.0','5.6.17'), true);

@@ -22,11 +22,10 @@ import { patchCliDetection, patchCliUpdatePath, patchProviderCliDetection, patch
 import { cliInstallNativePaths, patchCliInstall, patchInstallTerminal } from './patch-cli-install.mjs';
 import { patchCliStatusWeb } from './patch-cli-status-web.mjs';
 import { patchContactSettings } from './patch-contact-settings.mjs';
-import { applyDesktopPoints, installPointsAdminTool } from './apply-desktop-points.mjs';
 
 const run = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');
-const baseline = path.resolve(process.env.CARB_BASELINE ?? 'D:/TasteCode/repack-test/Test-0.5.11-ux-enhancements');
+const baseline = path.resolve(process.env.CARB_BASELINE ?? path.join(root, '../repack-test/Test-0.5.11-ux-enhancements'));
 const overlayRoot = path.join(root, 'overlay');
 const payload = path.resolve(process.env.CARB_PAYLOAD ?? path.join(root, 'Carb-' + product.version));
 const refresh = process.argv.includes('--refresh');
@@ -60,8 +59,7 @@ async function originalIcon(filename) {
     await cp(brandingIcon, filename);
     return;
   }
-  const modules = 'D:/UIAgent/artifacts/build-tools/branding/node_modules';
-  const { NtExecutable, NtExecutableResource } = await import(pathToFileURL(path.join(modules, 'pe-library/dist/index.js')).href);
+  const { NtExecutable, NtExecutableResource } = await import('pe-library');
   const entries = NtExecutableResource.from(NtExecutable.from(await readFile(sourceExe))).entries;
   const group = entries.find(entry => entry.type === 14);
   assert(group, 'Baseline executable has no icon group');
@@ -254,8 +252,6 @@ async function stage() {
     source = patchContactSettings(name, source);
     await writeFile(filename, source);
   }
-  await applyDesktopPoints(web, process.env.CARB_POINTS_API_ORIGIN);
-  await installPointsAdminTool(staged);
   // Brand bundled plugin metadata while retaining all third-party skill files.
   for (const name of ['skills.json', '.claude-plugin/plugin.json']) {
     const filename = path.join(staged, 'resources/default-skills', name);
@@ -282,7 +278,7 @@ async function stage() {
   const optionsFile = path.join(staging, 'asar-options.json');
   await writeFile(optionsFile, JSON.stringify(options));
   const result = await run(process.execPath, [
-    'D:/TasteCode/repack-test/tools/rebuild-asar-overlay.mjs', sourceArchive, sourceExe, nativeOverlay,
+    path.join(root, '../maintenance/rebuild-asar-overlay.mjs'), sourceArchive, sourceExe, nativeOverlay,
     path.join(staged, 'resources/app.asar'), path.join(staged, 'Carb.exe'), product.version, optionsFile,
   ], { maxBuffer: 3 * 1024 * 1024 });
   const build = JSON.parse(result.stdout);
@@ -305,7 +301,7 @@ async function stage() {
     version: product.version,
     appId: product.appId,
     installerId: product.installerId,
-    iconSource: 'D:\\DESKTOP\\Test.lnk -> D:\\Test\\Test.exe,0',
+    iconSource: 'carb-work/branding/source-shortcut.ico',
     iconIco: brandingIcon,
     iconPng: brandingPng,
   }, null, 2));

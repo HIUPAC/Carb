@@ -83,11 +83,14 @@
     closingAnimation = null;
     lastModalTrigger = trigger;
     const isRelease = trigger.dataset.downloadModal === 'releases';
-    modalTitle.textContent = isRelease ? '选择版本来源' : '选择下载入口';
+    modalTitle.textContent = isRelease ? '版本记录' : '下载 Carb';
     modalDescription.textContent = isRelease
       ? '选择一个站点查看 Carb 的版本、附件与校验资料。'
-      : '选择更适合你的站点，打开 Carb 的下载与版本页面。';
+      : '选择适合你设备的版本。升级前请退出旧版。';
+    const platforms = downloadModal.querySelector('[data-platform-downloads]');
+    if (platforms) platforms.hidden = isRelease;
     downloadModal.hidden = false;
+    downloadModal.querySelector('.download-dialog')?.scrollTo(0, 0);
     document.body.classList.add('modal-open');
     modalClose?.focus();
   }
@@ -105,7 +108,7 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && downloadModal && !downloadModal.hidden) closeDownloadModal();
     if (event.key === 'Tab' && downloadModal && !downloadModal.hidden) {
-      const controls = [...downloadModal.querySelectorAll('button, a[href]')];
+      const controls = [...downloadModal.querySelectorAll('button, a[href]')].filter(node => !node.closest('[hidden]'));
       const first = controls[0];
       const last = controls.at(-1);
       if (event.shiftKey && document.activeElement === first) {

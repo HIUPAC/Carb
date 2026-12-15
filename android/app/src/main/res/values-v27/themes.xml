@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Flair" parent="BaseTheme.Flair">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

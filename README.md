@@ -2,7 +2,7 @@
 
 **把 AI 带进你的桌面工作。**
 联系方式：QQ：3537963521  WX：IUPAC2816
-Carb 是面向 AI 新手的 Windows 桌面工作台。通过 API 或独立 CLI 连接模型，在本地项目中处理文件、执行任务并审查改动。
+Carb 是可以连接自选模型的 AI 工作台。在电脑上打开项目、处理文件并审查改动，也可以在 Android 手机上生成文档、整理笔记和设置提醒。
 
 <p align="left">
   <a href="https://github.com/HIUPAC/Carb/releases"><strong>查看所有版本与安装包 →</strong></a>
@@ -10,7 +10,17 @@ Carb 是面向 AI 新手的 Windows 桌面工作台。通过 API 或独立 CLI �
   <a href="https://houpac.top/">产品与联系</a>
 </p>
 
-在发行页按版本查看安装包、便携版和校验文件。版本说明列出变更及附件摘要。
+## 下载 Carb 5.7.0
+
+本版移除了应用内积分购买功能。模型服务由你自行选择，费用和额度由相应服务商管理。
+
+| 平台 | 应用下载 |
+| --- | --- |
+| Windows x64 | [安装版 · EXE](https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-Setup-5.7.0-win-x64.exe) · [便携版 · ZIP](https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-win-x64-portable.zip) |
+| macOS 12 及以上 · 预览版 | [Apple 芯片](https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-mac-arm64.zip) · [Intel 处理器](https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-mac-x64.zip) |
+| Android 8.0 及以上 | [APK 安装包](https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-android.apk) |
+
+[5.7.0 安装与升级说明](docs/RELEASE-v5.7.0.md) · [SHA-256 文件校验](release/SHA256SUMS.txt) · [提交反馈](https://github.com/HIUPAC/Carb/issues)
 
 ## Carb 能做什么
 
@@ -28,13 +38,15 @@ Carb 不附带通用大模型或模型额度。可用能力取决于所选服务
 
 | 版本 | 推送时间（北京时间） | 本次修改 | 文件与下载 |
 | --- | --- | --- | --- |
-| 5.6.15 | 本版 | 合并并发检查点，减少技能与模型目录的重复读取，加快流式回复处理 | [查看 5.6.15 附件](https://github.com/HIUPAC/Carb/releases/tag/v5.6.15) |
+| 5.7.0 | 2026-12-15 | 移除积分购买，完善桌面更新和卸载保护，新增两种 Mac 预览版与 Android 本地 PDF 预览 | [查看 5.7.0 发行](https://github.com/HIUPAC/Carb/releases/tag/v5.7.0) |
+| 5.6.15 | 见发行页 | 合并并发检查点，减少技能与模型目录的重复读取，加快流式回复处理 | [查看 5.6.15 附件](https://github.com/HIUPAC/Carb/releases/tag/v5.6.15) |
 | 5.6.14 | 2026-11-24 23:59:20 | 修复窗口启动失败与渲染进程崩溃后的恢复，完善本地核心服务启动重试 | [查看 5.6.14 附件](https://github.com/HIUPAC/Carb/releases/tag/v5.6.14) |
 | 5.6.13 | 2026-11-17 16:01:53 | 设置新增「联系我们」和「检查更新」网页入口，支持中文、日文和英文；同步 5.6.13 应用快照与发布资料 | [查看 5.6.13 附件](https://github.com/HIUPAC/Carb/releases/tag/v5.6.13) |
 | 5.6.12 | 2026-11-17 16:00:55 | 首次整理发布 Carb Windows x64 安装版与便携包，附 SHA-256 校验值、发行清单和许可资料 | [查看 5.6.12 附件](https://github.com/HIUPAC/Carb/releases/tag/v5.6.12) |
 
-详细附件、大小、SHA-256、逐文件推送时间和版本说明：
+各版本说明中列出对应的下载方式与校验资料。
 
+- [5.7.0 发行说明](docs/RELEASE-v5.7.0.md)
 - [5.6.15 发行说明](docs/RELEASE-v5.6.15.md)
 - [5.6.14 发行说明](docs/RELEASE-v5.6.14.md)
 - [5.6.13 发行说明](docs/RELEASE-v5.6.13.md)
@@ -43,21 +55,17 @@ Carb 不附带通用大模型或模型额度。可用能力取决于所选服务
 
 ## 安装
 
-1. 从文首发行入口选择所需版本。
-2. 在该版本附件中选择 `Carb-Setup-<版本>-win-x64.exe`；需要免安装运行时，可选 `Carb-<版本>-win-x64-portable.zip`。
-3. 下载对应 `.sha256` 文件，在 PowerShell 中运行 `Get-FileHash <文件名> -Algorithm SHA256` 并核对摘要。
-4. 安装版按向导操作；便携版先解压，再运行版本目录中的 `Carb.exe`。
-
-目前提供 Windows x64 桌面版本。安装包未进行数字签名；请从本仓库 Releases 获取文件，并用随包摘要检查文件是否完整。便携版不代表用户资料只保存在解压目录。
-
-卸载安装版会删除 Carb 默认资料目录中的设置、会话、凭据和缓存。卸载前请备份需要保留的资料。具体路径和使用步骤见对应版本的发行说明及软件内提示。
+- **Windows** 先保存工作并退出 Carb。旧版首次升级请手动运行安装程序，或把便携包解压到新目录后运行 `Carb.exe`。安装器未做数字签名。两个版本共用当前用户的资料目录。卸载时默认保留资料，确认永久删除前请先备份。
+- **Mac** 在“关于本机”查看处理器类型，解压对应版本并将 `Carb.app` 移到“应用程序”。两种构建均采用本地临时签名，尚未进行 Apple 公证或 Mac 真机启动验证。
+- **Android** 下载安装 APK，旧版可使用同一证书的应用覆盖升级。首次启动可先设置资料和外观，随后在设置中连接模型。查看 [Android 使用和构建说明](android/README.md)。
 
 ## 仓库内容
 
-本仓库用于维护 Carb 发布快照、发行资料、许可文件和部分维护工具。`app/` 保存已发布应用的 JavaScript 与资源快照，并非完整原始 TypeScript／TSX 工程。克隆仓库不等于下载完整桌面应用；运行时、安装包及原生依赖通过 Releases 分发。
+仓库包含 Android 客户端工程、桌面端 JavaScript 与资源快照、运行载荷准备工具和发布资料。桌面端的完整 Electron 运行时、原生模块和第三方依赖随发行包提供。原始 TypeScript／TSX 工作区未包含在此快照中。
 
 | 路径 | 内容 |
 | --- | --- |
+| `android/` | Kotlin 和 Jetpack Compose 客户端、单元测试及签名脚本 |
 | `app/` | 发布快照、内置资源及文件指纹 |
 | `carb-work/overlay/` | 当前维护覆盖代码和资源 |
 | `carb-work/tools/`、`scripts/` | 快照校验、载荷准备及维护工具 |
@@ -67,15 +75,13 @@ Carb 不附带通用大模型或模型额度。可用能力取决于所选服务
 
 ## 校验仓库
 
-仓库完整性检查使用 Node.js 22 或更新版本：
+使用 Node.js 22 或更新版本，在仓库根目录运行。
 
 ```powershell
 npm run check
 ```
 
-该命令校验应用快照指纹、发行元数据、摘要文件及本地文档链接。它不会构建桌面程序，也不会测试模型服务。
-
-完整维护流水线还依赖 Windows x64 应用载荷、Inno Setup、验收记录和维护工具。环境要求、边界及载荷准备方式见[构建与运行说明](docs/BUILD.md)。当前仓库不能从完整原始前端工程重建应用；请勿把仓库完整性检查称为应用源码构建。
+该命令核对快照指纹、应用版本、发行摘要、下载地址和文档链接，并执行更新器与购买入口移除检查。平台构建、桌面实测和运行载荷准备步骤见[构建说明](docs/BUILD.md)。
 
 ## 许可
 

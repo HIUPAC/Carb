@@ -1,106 +1,70 @@
-# 准备运行环境与维护构建
+# 构建、运行与验证 Carb 5.7.0
 
-本仓库发布 Carb 5.6.15 的应用快照、维护覆盖代码、品牌资源和打包工具。仓库包含从当前应用整理的 JavaScript／资源，不是完整的原始 TypeScript 工程；不能据此保证通过 `npm install`、`npm run dev` 或 `npm run build` 复现原工程。
+各平台用法和文件摘要见[发行说明](RELEASE-v5.7.0.md)。Android 的 Kotlin 工程可用 Gradle 直接构建。桌面端采用已发布的 Electron 应用快照，需要完整运行载荷和对应平台的原生组件。
 
-应用快照分为 `app/asar`（归档中的主程序与 `@harness` 业务代码）和 `app/resources`（Web、内置技能等资源）。其范围与文件指纹见 `app/README.md` 及 `app/snapshot-manifest.json`。
+## 运行已发布的 Windows 版
 
-普通使用可下载安装版；需要在仓库旁准备完整可运行环境时，使用下面的便携载荷准备脚本。该脚本取得已经发布的应用载荷，不执行源码编译。
-
-## 从仓库准备并运行 Windows 版
-
-需要 Windows x64、Git 和 PowerShell 7。准备脚本本身不需要 Node.js、Python 或 Inno Setup；模型连接及任务工具仍须按实际使用另行配置。
+从仓库根目录用 PowerShell 7 运行准备脚本。脚本从官方 GitHub 获取便携包，核对 SHA-256、文件名和路径，解压到新的 `.build/Carb-5.7.0`，已有同名目录时停止。
 
 ```powershell
-git clone https://github.com/HIUPAC/Carb.git
-Set-Location .\Carb
 pwsh -File .\scripts\prepare-payload.ps1
+& .\.build\Carb-5.7.0\Carb.exe
 ```
 
-脚本读取 `release/windows-x64.json` 中的版本、便携 ZIP 文件名、官方 GitHub 资产地址和 SHA-256。当前对应：
+已有便携包时使用 `pwsh -File .\scripts\prepare-payload.ps1 -ArchivePath .\Carb-5.7.0-win-x64-portable.zip`。另可用 `-ReleaseVersion 5.6.14` 准备性能对照版本。准备脚本只需要 Windows x64 和 PowerShell 7。
 
-```text
-https://github.com/HIUPAC/Carb/releases
-Carb-5.6.15-win-x64-portable.zip
-```
+## 仓库与性能检查
 
-打开 GitHub Releases 后，选择 5.6.15 并下载对应 ZIP。也可以将已下载的 ZIP 路径传给脚本；使用此方式不会再次下载载荷：
+使用 Node.js 22 或更新版本，在仓库根目录运行。`npm run check` 读取应用成员指纹、安装清单、下载链接、文件摘要和文档，同时验证购买功能移除规则及更新器行为。
 
 ```powershell
-pwsh -File .\scripts\prepare-payload.ps1 `
-  -ArchivePath C:\Downloads\Carb-5.6.15-win-x64-portable.zip
-```
-
-脚本先比对 SHA-256，通过后检查 ZIP 内容，再在仓库 `.build/` 下解压。ZIP 的顶层目录应为 `Carb-5.6.15`；准备完成后的入口为：
-
-```powershell
-& .\.build\Carb-5.6.15\Carb.exe
-```
-
-脚本不会启动应用、执行安装向导、覆盖已有目标目录或修改输入 ZIP。目标目录已经存在时会停止；先退出运行中的 Carb，再将该目录改名保存，或使用新的仓库目录重新准备。下载或校验失败时应检查 Release 附件、网络和清单，不应绕过摘要检查。
-
-这里的“便携载荷”指无需安装向导即可从文件夹启动，不表示用户资料都写在该文件夹。桌面资料默认仍位于 `%APPDATA%\CarbData`；具体配置与备份方式见根目录 README。
-
-## 性能验证
-
-在 Windows 上准备当前及对照版本的载荷后运行以下命令。测试使用本机模拟模型。
-
-```powershell
-pwsh -File .\scripts\prepare-payload.ps1 -ReleaseVersion 5.6.14
-pwsh -File .\scripts\prepare-payload.ps1
+npm run check
+npm run check:stability
 npm run check:performance
+npm run check:windows
 ```
 
-## 修改代码与应用快照的关系
+性能检查需要当前 Windows 运行载荷和 `.build/Carb-5.6.14/resources/app.asar` 对照文件，支持的路径覆盖参数见各测试脚本。`check:windows` 会启动隔离的 Carb 实例，可在命令末尾加 `-- <运行目录>` 指定另一份载荷。更新交接测试见 [Windows 更新说明](WINDOWS-UPDATES.md)。
 
-`.build/Carb-5.6.15/` 是独立的已发布运行载荷。编辑仓库中的快照或 `carb-work/overlay` 不会自动更新这个运行目录。
+## 从 5.6.15 重建 Windows 版
 
-Electron 主程序与后端的大量代码位于 `resources/app.asar`，部分原生模块位于 `resources/app.asar.unpacked`，前端文件位于 `resources/web`。ASAR 成员及 Windows 可执行文件之间存在完整性校验。修改归档内容时，需要正确重建 ASAR 成员摘要及归档摘要，并同步更新 EXE 中相关完整性资源；直接把修改后的 JavaScript 复制进目录不能视为完成打包。
+请使用独立的干净目录，与上面的运行示例分开操作。准备 Python 3.11 或更新版本、Node.js 22 或更新版本、Inno Setup 6 及适配该版本的 innounp。安装器模板需要中、英、日语言文件。将 `ISCC` 和 `INNOUNP` 环境变量分别设为这两个工具的完整路径。
 
-新增或修改前端资源还需要检查入口文件、导入关系和资源路径。原生模块必须匹配 Electron 版本、操作系统和架构。完成变更后应重新验证功能、成果交付和许可文件，再产生新的发布包、SHA-256 及发行清单。不要把当前官方载荷的摘要继续用于修改后的文件。
-
-准备脚本只接受发行清单中的官方资产和摘要，不承担开发构建、热更新或将修改应用到载荷的功能。
-
-## `carb-work` 的旧基包维护流水线
-
-`carb-work/tools/stage-carb.mjs` 保留的是当前维护所用的“指定基包 + 覆盖代码 + 品牌处理 + 验证 + 安装器”流程。它以 `Test-0.5.11-ux-enhancements` 为起点，并明确校验该基包产品名为 `Test`、版本为 `0.5.11`。当前 5.6.15 便携载荷不能直接替代这个旧基包。
-
-只有具备完整基包及下列外部环境的维护者，才能在核对并迁移路径后使用这条流水线：
-
-| 依赖 | 用途与当前限制 |
-| --- | --- |
-| 完整 `Test-0.5.11-ux-enhancements` 基包 | 需要 `Test.exe`、`resources/app.asar`、Electron 运行时、原生模块与完整资源；可用 `CARB_BASELINE` 指定位置 |
-| `repack-test/tools/rebuild-asar-overlay.mjs` | 重建 ASAR 与 Windows EXE 资源；参考副本位于 `maintenance/rebuild-asar-overlay.mjs`，旧暂存脚本仍使用原本机绝对路径 |
-| `pe-library`、`resedit` | PE 资源与品牌处理；旧脚本从 `D:/UIAgent/.../node_modules` 加载 |
-| Inno Setup `ISCC.exe` | 编译 Windows 安装包；`Build-Carb.ps1` 支持 `-IsccPath` |
-| 简体中文 Inno Setup 语言文件 | 仓库有副本，但旧打包脚本还会读取并比较 `D:/UIAgent/installer/ChineseSimplified.isl` |
-| `repack-test/verification/onboarding-motion-0.5.11/backend-app` | 成果验收使用其中真实 API runtime 及 `sax`、`js-yaml`；这些路径仍需补齐或迁移 |
-| `carb-work/verification/backend-app` | 部分功能检查依赖此处解包后的后端与依赖，不能用空目录代替 |
-| Python 与 `python-pptx`、`python-docx`、`openpyxl` | 生成五格式验收中的 Office 文件；独立检查脚本另使用 Python 标准库 |
-| Node.js、PowerShell | 运行暂存、变换、检查与安装包脚本；原维护机器核对版本为 Node.js 24.21.0、PowerShell 7.6.9，并非已验证的最低版本 |
-
-旧工具仍有 `D:/TasteCode/...` 和 `D:/UIAgent/...` 等本机绝对路径。发布的准备脚本不调用这些工具，也不依赖这些路径。迁移旧流水线时，应逐一处理路径、依赖版本、基包来源及其许可，不能把执行顺序当作完整环境配置。
-
-在**完整维护环境已经准备好且旧路径已经适配**的工作区根目录，原流程如下：
+1. 从 [5.6.15 发行页](https://github.com/HIUPAC/Carb/releases/tag/v5.6.15)获取 `Carb-5.6.15-win-x64-portable.zip`，放到仓库根目录。
+2. 运行下列命令。首个脚本依据仓库中对应的公开 SHA-256 验证 ZIP 并准备新的运行目录。第二个脚本应用 `app/` 下的改动并重建 ASAR 和 Electron 完整性资源。
+3. 打包工具将便携包和安装器解压后的每个文件与载荷比对，并模拟旧版升级。输出到新的 `dist/windows-5.7.0` 目录。
 
 ```powershell
-# 可选：使用实际持有的、已确认兼容的旧基包。
-$env:CARB_BASELINE = 'E:\CarbBuild\Test-0.5.11-ux-enhancements'
-
-node .\carb-work\tools\stage-carb.mjs
-node .\carb-work\tools\verify-carb-payload.mjs
-node .\carb-work\tools\verify-artifact-workflow.mjs
-node .\carb-work\tools\verify-release-artifacts.mjs
-& .\carb-work\tools\Build-Carb.ps1
+npm ci --ignore-scripts
+$previous = '.\Carb-5.6.15-win-x64-portable.zip'
+python maintenance/upgrade-windows-runtime.py $previous 5.7.0
+python maintenance/apply-desktop-snapshot.py .build/Carb-5.7.0
+python maintenance/package-windows.py 5.7.0 --previous-zip $previous --iscc $env:ISCC --innounp $env:INNOUNP --output dist/windows-5.7.0
 ```
 
-现有载荷存在时，暂存步骤要求显式使用 `--refresh`，旧载荷会保存至 `verification/payload-backups`。`CARB_PAYLOAD` 可指定载荷输出目录，但它必须是 `carb-work` 的直接子目录。
+维护新快照时，将版本同步到根目录和应用的 `package.json`、安装器模板及移动端配置。确认输入目录后，可向 `apply-desktop-snapshot.py` 添加 `--record` 更新 `app/snapshot-manifest.json`。`pe-library` 和 `resedit` 的版本及摘要由 `package-lock.json` 固定。安装器与压缩包包含时间和工具生成的元数据，请为每次构建重新计算摘要。
 
-`Build-Carb.ps1` 支持 `-Version`、`-PayloadDirectory`、`-OutputDirectory`、`-IconFile` 和 `-IsccPath`。调用前仍需满足其语言资源与验收依赖；同名安装包已存在时会拒绝覆盖。打包前要求五格式成果验收成功，且验收记录、源码指纹与成果摘要保持一致。修改相关源文件后需要重新验收。
+`app/asar/` 以应用实际运行的 JavaScript 和资源为准，`app/resources/` 保存界面与技能等文件。第三方运行时及原生绑定来自完整载荷。桌面维护覆盖文件位于 `carb-work/overlay/`，同一处功能修改应与快照同步。旧基包流程见 [carb-work 说明](../carb-work/README.md)。
 
-上述检查包含模拟模型回复与实际文件／工具执行，不代表已经测试所有真实模型服务，也不能替代最终的界面、安装和成果排版检查。
+## macOS 两种处理器
 
-## macOS 工具状态
+使用上一步准备好的桌面载荷，在 Windows 上为两个架构分别打包。`build-mac.py` 会核对下载依赖的摘要，替换终端和钥匙串组件、重建 ASAR、签名并检查原生程序。将 `RCODESIGN` 环境变量设为 `rcodesign` 可执行文件的完整路径。本版使用 apple-codesign 0.29.0。
 
-`carb-work/tools/build-mac.py` 为另一条打包工具，需要已暂存桌面载荷、固定版本 Electron 43.4.0 的 macOS x64／arm64 ZIP、指定版本原生模块包及 `rcodesign`。它不是本页 Windows 准备脚本的一部分。
+将下列文件放入 `.build/mac-deps/`。依赖版本与摘要固定在构建脚本中。
 
-已有 macOS 预览产物的版本与签名状态应按对应发行说明判断，不能从工具文件的存在推断当前 5.6.13 已有正式 macOS 发行或已通过 Apple 公证。
+- 来自 [Electron 43.4.0](https://github.com/electron/electron/releases/tag/v43.4.0) 的 `electron-v43.4.0-darwin-arm64.zip` 和 `electron-v43.4.0-darwin-x64.zip`。
+- 使用 `npm pack --ignore-scripts --pack-destination .build/mac-deps node-pty@1.2.0-beta.15 @napi-rs/keyring-darwin-arm64@1.3.0 @napi-rs/keyring-darwin-x64@1.3.0` 取得三个 npm 归档。
+
+```powershell
+foreach ($cpu in @('arm64', 'x64')) {
+    python carb-work/tools/build-mac.py .build/Carb-5.7.0 .build/mac-deps ".build/mac-$cpu" "dist/mac-5.7.0/Carb-5.7.0-mac-$cpu.zip" $env:RCODESIGN --arch $cpu
+    if ($LASTEXITCODE) { throw "macOS $cpu build failed" }
+}
+python scripts/verify-mac-release.py dist/mac-5.7.0
+```
+
+验证脚本会重新打开两个 ZIP，依次检查软链接、执行权限、Mach-O 架构、代码页、资源签名记录、ASAR 头和每个成员的内容。产物采用临时签名。Apple Developer ID 签名、公证和真机验证仍需在具备相应条件的环境完成。
+
+## Android
+
+构建步骤、包名、工具版本、证书指纹和离线文档测试见 [Android 说明](../android/README.md)。发布前应对签名后的 APK 运行 `apksigner verify --verbose --print-certs` 和 `zipalign -c -P 16 4`，并分别验证旧版覆盖安装和全新安装。

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "productName": "Carb",
+  "version": "5.7.0",
+  "tag": "v5.7.0",
+  "distribution": {
+    "host": "github",
+    "releasePage": "https://github.com/HIUPAC/Carb/releases/tag/v5.7.0",
+    "giteeReleasePage": "https://gitee.com/hiupac/card/releases/tag/v5.7.0"
+  },
+  "artifacts": {
+    "windowsInstaller": {
+      "filename": "Carb-Setup-5.7.0-win-x64.exe",
+      "sha256": "29884b987b9a9a0d820b7898e5fd1730c10785d801a8b1f29446689e7255fd3c",
+      "bytes": 183130709,
+      "url": "https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-Setup-5.7.0-win-x64.exe",
+      "signatureStatus": "NotSigned",
+      "parts": []
+    },
+    "windowsPortable": {
+      "filename": "Carb-5.7.0-win-x64-portable.zip",
+      "sha256": "56fb9d9f08b8e9644cc0d2bffb846a6fc1f63cb656f3d81ef4cdedd9fd0316d0",
+      "bytes": 231677417,
+      "url": "https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-win-x64-portable.zip",
+      "rootDirectory": "Carb-5.7.0",
+      "files": 14048
+    },
+    "macArm64": {
+      "filename": "Carb-5.7.0-mac-arm64.zip",
+      "sha256": "337938226ab06b3e79753dad2fc3bbff745f716d9eeb63dd5c7934b97189d372",
+      "bytes": 221819084,
+      "url": "https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-mac-arm64.zip",
+      "architecture": "arm64",
+      "minimumMacOS": "12.0",
+      "signatureStatus": "ad-hoc",
+      "notarized": false,
+      "preview": true
+    },
+    "macIntel": {
+      "filename": "Carb-5.7.0-mac-x64.zip",
+      "sha256": "402c9858674e129c400f9d746861652c04196932f2ffa5679523e6fc36a8c1ee",
+      "bytes": 224592664,
+      "url": "https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-mac-x64.zip",
+      "architecture": "x64",
+      "minimumMacOS": "12.0",
+      "signatureStatus": "ad-hoc",
+      "notarized": false,
+      "preview": true
+    },
+    "android": {
+      "filename": "Carb-5.7.0-android.apk",
+      "sha256": "e0dda156d196134bbeb2364a4a9f8956795d68584a213844a384329a9b4ddd89",
+      "bytes": 10615530,
+      "url": "https://github.com/HIUPAC/Carb/releases/download/v5.7.0/Carb-5.7.0-android.apk",
+      "applicationId": "com.icewheel.carb",
+      "versionCode": 50700,
+      "minSdk": 26,
+      "targetSdk": 36,
+      "certificateSha256": "bd1a18b72e417ef458a56135fbfb07635fa2a43351025e8a87988f33a84e9ea1"
+    }
+  }
+}

@@ -344,3 +344,28 @@ body.modal-open { overflow: hidden; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .motion-reveal { opacity: 1; translate: none; }
 }
+
+/* Keep the platform, architecture and format visible before starting a download. */
+.platform-downloads { margin-top: 20px; }
+.platform-downloads > a {
+  display: grid;
+  grid-template-columns: 6.3rem 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 48px;
+  text-decoration: none;
+  line-height: 1.45;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 4px;
+}
+.platform-downloads > a:hover, .platform-downloads > a:focus-visible { background: var(--sage); }
+.platform-downloads > a > span { font-size: 14px; color: var(--muted); }
+.platform-downloads small { color: var(--green); font: 600 12px var(--mono); background: var(--sage); padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+.platform-downloads p { font-size: 13px; line-height: 1.65; margin-top: 10px; color: var(--muted); }
+.platform-downloads p a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 500px) {
+  .platform-downloads > a { grid-template-columns: 1fr auto; gap: 2px 6px; padding-block: 9px; }
+  .platform-downloads > a > span { grid-column: 1; }
+  .platform-downloads small { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+}

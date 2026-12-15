@@ -4,9 +4,14 @@ import { mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 
-const repository = 'https://gitee.com/hiupac/card';
-const contentsApi = 'https://gitee.com/api/v5/repos/hiupac/card/contents/release/windows-x64.json?ref=master';
-const rawFeed = repository + '/raw/master/release/windows-x64.json';
+const repositories = new Map([
+  ['gitee', 'https://gitee.com/hiupac/card'],
+  ['github', 'https://github.com/HIUPAC/Carb'],
+]);
+// Keep the legacy Gitee-only path compatible with clients that cannot accept a GitHub installer.
+const contentsApi = 'https://gitee.com/api/v5/repos/hiupac/card/contents/release/windows-x64-current.json?ref=master';
+const githubFeed = 'https://raw.githubusercontent.com/HIUPAC/Carb/main/release/windows-x64.json';
+const rawFeed = repositories.get('gitee') + '/raw/master/release/windows-x64-current.json';
 const hour = 3_600_000;
 const limit = 2 * 1024 ** 3;
 
@@ -37,12 +42,14 @@ export function releasedInstaller(manifest, currentVersion) {
   requireCondition(manifest?.platform === 'windows-x64' && manifest.tag === 'v' + manifest.version, 'Unexpected release platform or tag');
   if (!newer(manifest.version, currentVersion) || manifest.distribution?.host === 'local') return null;
   const tag = manifest.tag;
+  const repository = repositories.get(manifest.distribution?.host);
   const releasePage = repository + '/releases/tag/' + tag;
-  requireCondition(manifest.distribution?.host === 'gitee' && manifest.distribution.releasePage === releasePage, 'Unexpected update publisher');
+  requireCondition(repository && manifest.distribution.releasePage === releasePage, 'Unexpected update publisher');
   const baseUrl = repository + '/releases/download/' + tag + '/';
   const file = manifest.installer;
   verifyFile(file, 'Carb-Setup-' + manifest.version + '-win-x64.exe');
-  requireCondition(Array.isArray(file.parts) && file.parts.length <= 99, 'Invalid update part count');
+  requireCondition(Array.isArray(file.parts) && file.parts.length <= 99 &&
+    (!file.parts.length || manifest.distribution.host === 'gitee'), 'Invalid update part count');
   const parts = file.parts.length ? file.parts : [file];
   if (file.parts.length) requireCondition(file.url === releasePage || file.url === baseUrl + file.filename, 'Invalid installer page');
   let bytes = 0;
@@ -68,18 +75,40 @@ async function smallJson(response) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-async function getFeed(fetcher, signal) {
-  const settings = { redirect: 'error', cache: 'no-store', credentials: 'omit', signal };
-  try {
-    const response = await fetcher(contentsApi, settings);
-    const entry = await smallJson(response);
-    requireCondition(entry.type === 'file' && entry.encoding === 'base64'
-      && entry.path === 'release/windows-x64.json' && typeof entry.content === 'string', 'Incomplete update manifest');
-    return JSON.parse(Buffer.from(entry.content, 'base64').toString('utf8'));
-  } catch (error) {
-    if (signal.aborted) throw error;
-    return smallJson(await fetcher(rawFeed, settings));
+export async function getFeed(fetcher, signal, currentVersion) {
+  // A slow/unavailable origin must leave time for an independent mirror.
+  let failure, matching;
+  for (const url of [contentsApi, githubFeed, rawFeed]) {
+    signal.throwIfAborted();
+    if (url === rawFeed && matching) break;
+    try {
+      const response = await fetcher(url, {
+        redirect: 'error', cache: 'no-store', credentials: 'omit',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(7_500)]),
+      });
+      const entry = await smallJson(response);
+      let manifest = entry;
+      if (url === contentsApi) {
+        requireCondition(entry?.type === 'file' && entry.encoding === 'base64'
+          && entry.path === 'release/windows-x64-current.json' && typeof entry.content === 'string', 'Incomplete update manifest');
+        manifest = JSON.parse(Buffer.from(entry.content, 'base64').toString('utf8'));
+      }
+      // Old mirrors may still serve the previous release. Never call an old
+      // feed "current" without trying the other official source.
+      requireCondition(!newer(currentVersion, manifest?.version), 'Stale update manifest');
+      requireCondition(releasedInstaller(manifest, '0.0.0'), 'Unpublished update manifest');
+      if (url === contentsApi && currentVersion === manifest.version) {
+        matching = manifest;
+        continue;
+      }
+      return manifest;
+    } catch (error) {
+      signal.throwIfAborted();
+      failure = error;
+    }
   }
+  if (matching) return matching;
+  throw failure;
 }
 
 export async function downloadInstaller(release, directory, fetcher, signal, progress) {
@@ -207,7 +236,7 @@ export async function createWindowsUpdates({ directory, currentVersion, fetcher,
     currentJob = (async () => {
       try {
         emit('checking');
-        const manifest = await readFeed(fetcher, AbortSignal.any([signal, AbortSignal.timeout(25_000)]));
+        const manifest = await readFeed(fetcher, AbortSignal.any([signal, AbortSignal.timeout(25_000)]), currentVersion);
         release = releasedInstaller(manifest, currentVersion);
         signal.throwIfAborted();
         if (!release) return emit('current');

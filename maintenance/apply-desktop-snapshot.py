@@ -13,6 +13,13 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 MANIFEST = APP / "snapshot-manifest.json"
+# Retire only these known application files. Never scan profile or project data.
+RETIRED = (
+    "Configure-CarbPoints.ps1",
+    "resources/web/assets/carb-points.mjs",
+    "resources/web/assets/carb-points-config.mjs",
+    "resources/web/assets/carb-points.css",
+)
 
 
 def digest(data):
@@ -46,7 +53,10 @@ def main():
     manifest = json.loads(MANIFEST.read_bytes())
     old = {item["path"]: item for item in manifest["files"]}
     inputs = sorted(file for area in ("asar", "resources") for file in (APP / area).rglob("*") if file.is_file())
-    missing = old.keys() - {file.relative_to(APP).as_posix() for file in inputs}
+    input_names = {file.relative_to(APP).as_posix() for file in inputs}
+    if input_names.intersection(RETIRED):
+        raise ValueError("Removed checkout assets must not be staged")
+    missing = old.keys() - input_names - set(RETIRED)
     if missing:
         raise ValueError(f"Missing snapshot files: {sorted(missing)[:8]}")
     with tempfile.TemporaryDirectory(prefix="desktop-overlay-", dir=build) as work:
@@ -91,8 +101,13 @@ def main():
             subprocess.run(cmd, check=True)
             (stage / "app.asar").replace(archive)
             (stage / "Carb.exe").replace(exe)
+    for relative in RETIRED:
+        target = payload / relative
+        if not target.resolve().is_relative_to(payload):
+            raise ValueError(relative)
+        target.unlink(missing_ok=True)
     fresh = {record["path"]: record for record, _ in results}
-    records = [fresh[name] for name in old] + [fresh[name] for name in sorted(fresh.keys() - old.keys())]
+    records = [fresh[name] for name in old if name in fresh] + [fresh[name] for name in sorted(fresh.keys() - old.keys())]
     if args.record:
         _, header_digest = asar_header(archive)
         with archive.open("rb") as file:

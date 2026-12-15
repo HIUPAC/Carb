@@ -1,20 +1,25 @@
 {
   "name": "carb-maintenance",
-  "version": "5.6.15",
+  "version": "5.7.0",
   "private": true,
   "type": "module",
-  "description": "Carb desktop maintenance code, release snapshots and distribution metadata",
+  "description": "Carb desktop and Android maintenance sources, snapshots and release metadata",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "check": "node scripts/verify-repository.mjs",
+    "check": "node scripts/verify-repository.mjs && node scripts/verify-no-purchases.mjs && node --test carb-work/tools/verify-windows-updates.mjs",
+    "check:performance": "node carb-work/tools/verify-checkpoint-dispatch.mjs && node carb-work/tools/verify-model-stream.mjs && node carb-work/tools/verify-selected-skill-read.mjs && node carb-work/tools/verify-model-catalog.mjs && node scripts/test-desktop-model-catalog.mjs",
     "check:stability": "node --test carb-work/tools/verify-renderer.mjs && node carb-work/tools/verify-supervisor.mjs app/asar/dist/main.js",
-    "check:performance": "node carb-work/tools/verify-checkpoint-dispatch.mjs && node carb-work/tools/verify-model-stream.mjs && node carb-work/tools/verify-selected-skill-read.mjs && node carb-work/tools/verify-model-catalog.mjs && node scripts/test-desktop-model-catalog.mjs"
+    "check:windows": "node scripts/test-desktop-release.mjs"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/HIUPAC/Carb.git"
+  },
+  "devDependencies": {
+    "pe-library": "2.0.1",
+    "resedit": "3.1.0"
   }
 }

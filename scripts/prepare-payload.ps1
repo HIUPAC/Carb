@@ -5,7 +5,7 @@ Download or use a local Carb release archive, verify it, and prepare .build/.
 .EXAMPLE
 pwsh -File .\scripts\prepare-payload.ps1
 .EXAMPLE
-pwsh -File .\scripts\prepare-payload.ps1 -ArchivePath C:\Downloads\Carb-5.6.15-win-x64-portable.zip
+pwsh -File .\scripts\prepare-payload.ps1 -ArchivePath C:\Downloads\Carb-5.7.0-win-x64-portable.zip
 #>
 [CmdletBinding()]
 param(
@@ -18,7 +18,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $repositoryRoot = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
-$manifestPath = Join-Path $repositoryRoot 'release/windows-x64.json'
+$currentVersion = (Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot 'package.json') | ConvertFrom-Json).version
+$manifestPath = Join-Path $repositoryRoot "release/windows-x64-$currentVersion.json"
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     throw "Release manifest not found: $manifestPath"
 }

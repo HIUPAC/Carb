@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 // Rebuild an ASAR from a directory of member overrides, then update the matching
 // ELECTRONASAR resource in a copied Electron executable. Outputs are new files;
@@ -166,10 +165,9 @@ function peCertificateDirectory(bytes) {
 }
 
 async function resourceLibraries() {
-  const modules = 'D:\\UIAgent\\artifacts\\build-tools\\branding\\node_modules';
   const [{ NtExecutable, NtExecutableResource }, { Data, Resource }] = await Promise.all([
-    import(pathToFileURL(path.join(modules, 'pe-library', 'dist', 'index.js')).href),
-    import(pathToFileURL(path.join(modules, 'resedit', 'dist', 'index.js')).href),
+    import('pe-library'),
+    import('resedit'),
   ]);
   return { NtExecutable, NtExecutableResource, Data, Resource };
 }

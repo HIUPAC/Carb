@@ -168,10 +168,12 @@ def store_native(root, header, package, source, relative, arch=None, executable=
     entry[parts[-1]] = {'size': len(data), 'unpacked': True, 'integrity': integrity(data)}
 
 
-def update_resources(payload, dependencies, contents):
+def update_resources(payload, dependencies, contents, arches):
     resources = contents / 'Resources'
-    for name in ('default-skills', 'feedback', 'licenses', 'web'):
+    # Never transfer host feedback credentials or Windows-only tools.
+    for name in ('default-skills', 'user-skill-packs', 'licenses', 'web'):
         shutil.copytree(payload / name, resources / name)
+    require(not list((resources / 'web' / 'assets').glob('carb-points*')), 'Retired checkout assets in payload')
     for name in ('LICENSE', 'NOTICE', 'THIRD_PARTY_LICENSES.txt', 'THIRD_PARTY_NOTICES.md'):
         shutil.copy2(payload / name, resources / name)
     default_asar = resources / 'default_app.asar'
@@ -190,15 +192,17 @@ def update_resources(payload, dependencies, contents):
     del pty['win32-x64'], pty['win32-arm64']
 
     for name, expected in NATIVE_SHA512.items():
+        if 'keyring-darwin-' in name and not any(f'darwin-{arch}-' in name for arch in arches):
+            continue
         require(base64.b64encode(digest(dependencies / name, 'sha512')).decode() == expected,
                 f'Invalid npm tarball: {name}')
     with tarfile.open(dependencies / 'node-pty-1.2.0-beta.15.tgz') as package:
-        for arch in ARCHES:
+        for arch in arches:
             for filename in ('pty.node', 'spawn-helper'):
                 relative = f'prebuilds/darwin-{arch}/{filename}'
                 store_native(native, header, package, relative, f'node_modules/node-pty/{relative}',
                              arch, executable=filename == 'spawn-helper')
-    for arch in ARCHES:
+    for arch in arches:
         package_name = f'keyring-darwin-{arch}'
         with tarfile.open(dependencies / f'napi-rs-{package_name}-1.3.0.tgz') as package:
             filename = f'keyring.darwin-{arch}.node'
@@ -211,7 +215,7 @@ def update_resources(payload, dependencies, contents):
     require(package_metadata.get('productName') == 'Carb', 'Expected a Carb desktop payload')
     shutil.copy2(ORIGINAL_ICON, resources / 'carb.icns')
     helper = resources / 'uninstall-carb.sh'
-    shutil.copy2(TOOLS / 'installer' / helper.name, helper)
+    helper.write_bytes((TOOLS / 'installer' / helper.name).read_bytes().replace(b'\r\n', b'\n'))
     helper.chmod(0o755)
     return header, archive[data_offset:], package_metadata['version']
 
@@ -225,7 +229,7 @@ def write_asar(contents, header, data):
     return hashlib.sha256(serialized).hexdigest()
 
 
-def configure_app(contents, asar_hash, version):
+def configure_app(contents, asar_hash, version, arches):
     plist = contents / 'Info.plist'
     info = plistlib.loads(plist.read_bytes())
     (contents / 'MacOS' / info['CFBundleExecutable']).rename(contents / 'MacOS' / 'Carb')
@@ -258,7 +262,7 @@ def configure_app(contents, asar_hash, version):
     with framework.open('r+b') as stream:
         binary = stream.read()
         cursor = 0
-        for _ in ARCHES:
+        for _ in arches:
             position = binary.index(FUSE_SENTINEL, cursor) + len(FUSE_SENTINEL)
             require(binary[position] == 1 and binary[position + 1] >= 6, 'Unexpected Electron fuse wire')
             # Enable embedded ASAR integrity and require ASAR-only app loading.
@@ -268,9 +272,9 @@ def configure_app(contents, asar_hash, version):
         require(FUSE_SENTINEL not in binary[cursor:], 'Unexpected number of Electron fuse wires')
         dictionary_hash = hashlib.sha256(f'Resources/app.asarSHA256{asar_hash}'.encode()).digest()
         slot = INTEGRITY_SENTINEL + bytes(34)
-        require(binary.count(slot) == len(ARCHES), 'Unexpected number of Electron integrity digest slots')
+        require(binary.count(slot) == len(arches), 'Unexpected number of Electron integrity digest slots')
         cursor = 0
-        for _ in ARCHES:
+        for _ in arches:
             position = binary.index(slot, cursor) + len(INTEGRITY_SENTINEL)
             stream.seek(position)
             stream.write(b'\x01\x01' + dictionary_hash)
@@ -357,21 +361,28 @@ def archive_app(app, output, executable_paths):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--arch', choices=[*ARCHES, 'universal'], default='universal',
+                        help='Build a native Intel, Apple Silicon, or combined bundle')
     for name in ('payload', 'dependencies', 'work', 'output', 'rcodesign'):
         parser.add_argument(name, type=lambda value: Path(value).resolve())
     args = parser.parse_args()
     require(not args.output.exists(), f'Output already exists: {args.output}')
-    args.work.mkdir()
-    for arch in ARCHES:
+    args.work.mkdir(parents=True)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    arches = list(ARCHES) if args.arch == 'universal' else [args.arch]
+    for arch in arches:
         extract_electron(args.dependencies / f'electron-v{ELECTRON}-darwin-{arch}.zip', args.work / arch, arch)
 
     app = args.work / 'Carb.app'
-    merge_runtime(args.work / 'x64' / 'Electron.app', args.work / 'arm64' / 'Electron.app', app,
-                  args.dependencies / f'electron-v{ELECTRON}-darwin-x64.zip')
+    if args.arch == 'universal':
+        merge_runtime(args.work / 'x64' / 'Electron.app', args.work / 'arm64' / 'Electron.app', app,
+                      args.dependencies / f'electron-v{ELECTRON}-darwin-x64.zip')
+    else:
+        (args.work / args.arch / 'Electron.app').rename(app)
     contents = app / 'Contents'
-    header, data, version = update_resources(args.payload / 'resources', args.dependencies, contents)
-    shutil.copy2(args.work / 'x64' / 'LICENSE', contents / 'Resources' / 'LICENSE.electron.txt')
-    shutil.copy2(args.work / 'x64' / 'LICENSES.chromium.html', contents / 'Resources')
+    header, data, version = update_resources(args.payload / 'resources', args.dependencies, contents, arches)
+    shutil.copy2(args.work / arches[0] / 'LICENSE', contents / 'Resources' / 'LICENSE.electron.txt')
+    shutil.copy2(args.work / arches[0] / 'LICENSES.chromium.html', contents / 'Resources')
 
     signer = str(args.rcodesign)
     native = contents / 'Resources' / 'app.asar.unpacked'
@@ -380,7 +391,7 @@ def main():
             subprocess.run([signer, 'sign', str(path)], check=True)
             signed = path.read_bytes()
             asar_member(header, relative.as_posix()).update(size=len(signed), integrity=integrity(signed))
-    configure_app(contents, write_asar(contents, header, data), version)
+    configure_app(contents, write_asar(contents, header, data), version, arches)
 
     # Sign the modified framework, helpers and final app from the inside out.
     frameworks = contents / 'Frameworks'
@@ -400,13 +411,16 @@ def main():
         with path.open('rb') as stream:
             magic = stream.read(4)
         if magic in (b'\xcf\xfa\xed\xfe', b'\xca\xfe\xba\xbe'):
+            if len(arches) == 1:
+                require(macho_arch(path) and macho_arch(path)[0] == ARCHES[arches[0]],
+                        f'Unexpected {arches[0]} architecture: {relative}')
             verify_code_pages(path)
             executable_paths.add(relative)
             native_count += 1
         require(magic[:2] != b'MZ', f'Windows executable in macOS package: {relative}')
     executable_paths.add(Path('Contents/Resources/uninstall-carb.sh'))
     archive_app(app, args.output, executable_paths)
-    print(json.dumps({'file': str(args.output), 'version': version, 'architectures': list(ARCHES),
+    print(json.dumps({'file': str(args.output), 'version': version, 'architectures': arches,
                       'verifiedMachOFiles': native_count, 'sha256': digest(args.output).hex()}))
 
 

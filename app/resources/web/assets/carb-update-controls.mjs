@@ -5,6 +5,16 @@ const translations = {
 };
 function copy(language) { return translations[language] ?? translations.en; }
 function bridge() { return window.carb ?? window.harness; }
+const releases = 'https://github.com/HIUPAC/Carb/releases/latest';
+function releaseLabel(language) {
+  return language === 'zh-CN' ? '下载最新版本' : language === 'ja' ? '最新版をダウンロード' : 'Download latest release';
+}
+function modeHint(language, mode) {
+  if (mode !== 'manual') return copy(language)[3];
+  if (language === 'zh-CN') return '点击“检查更新”后才会下载新版本。下载完成后，由你选择何时安装并重启。';
+  if (language === 'ja') return '「更新を確認」を選択したときだけダウンロードします。インストールと再起動のタイミングは自分で決められます。';
+  return 'Select “Check for updates” to download a new version. You choose when to install it and restart Carb.';
+}
 function loadStyles() {
   if (document.querySelector('link[data-carb-update-style]')) return;
   const style = document.createElement('link');
@@ -36,7 +46,7 @@ export function onboardingUpdateMode(react, jsx, language) {
       jsx.jsx('input', { type: 'radio', name: 'carb-update-mode', value, checked: mode === value, disabled: !mode, onChange: choose }),
       t[i + 1],
     ] }, value)),
-    jsx.jsx('p', { children: error || t[3], role: error ? 'alert' : undefined }),
+    jsx.jsx('p', { children: error || modeHint(language, mode), role: error ? 'alert' : undefined }),
   ] });
 }
 
@@ -54,12 +64,24 @@ export async function openUpdateSettings(language) {
   const el = selector => modal.querySelector(selector);
   const radios = [...modal.querySelectorAll('input')];
   el('h2').textContent = t[0];
-  el('.carb-update-mode p').textContent = t[3];
+  const hint = el('.carb-update-mode p');
+  hint.setAttribute('aria-live', 'polite');
   const check = el('[data-check]'), install = el('[data-install]'), status = el('[data-status]');
+  const manualDownload = document.createElement('button');
+  manualDownload.textContent = releaseLabel(language);
+  manualDownload.title = releases;
+  manualDownload.onclick = async () => {
+    try { await api.openTaskExternal(releases); }
+    catch { status.textContent = manualDownload.textContent + ' · ' + releases; }
+  };
+  check.before(manualDownload);
   check.textContent = t[4]; install.textContent = t[5]; el('[data-close]').textContent = t[6];
-  const showError = error => { status.textContent = t[11] + ' · ' + error.message; };
+  const showError = error => { status.textContent = t[11] + ' · ' + (error?.message || releases); };
+  let savedMode;
   const render = state => {
     if (!modal.open) return;
+    savedMode = state.mode;
+    hint.textContent = modeHint(language, savedMode);
     for (const radio of radios) { radio.checked = radio.value === state.mode; radio.disabled = false; }
     check.disabled = ['checking', 'downloading', 'preparing', 'ready'].includes(state.status);
     install.hidden = state.status !== 'ready';
@@ -72,7 +94,15 @@ export async function openUpdateSettings(language) {
     radio.nextElementSibling.textContent = t[i + 1];
     radio.disabled = true;
     radio.onchange = async () => {
-      try { await api.setUpdateMode(radio.value); render(await api.getUpdateState()); } catch (error) { showError(error); }
+      for (const input of radios) input.disabled = true;
+      try {
+        savedMode = await api.setUpdateMode(radio.value);
+        render(await api.getUpdateState());
+      } catch (error) {
+        for (const input of radios) { input.checked = input.value === savedMode; input.disabled = false; }
+        hint.textContent = modeHint(language, savedMode);
+        showError(error);
+      }
     };
   }
   check.onclick = async () => {
@@ -80,7 +110,15 @@ export async function openUpdateSettings(language) {
     try { render(await api.checkForUpdates()); } catch (error) { check.disabled = false; showError(error); }
   };
   install.onclick = async () => {
-    try { if (!await api.installUpdate()) status.textContent = t[12]; } catch (error) { showError(error); }
+    install.disabled = true;
+    try {
+      if (!await api.installUpdate()) {
+        const state = await api.getUpdateState();
+        if (state.status === 'error') render(state);
+        else status.textContent = t[12];
+      }
+    } catch (error) { showError(error); }
+    finally { install.disabled = false; }
   };
   el('[data-close]').onclick = () => modal.close();
   document.body.append(modal);

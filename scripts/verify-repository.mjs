@@ -21,7 +21,7 @@ let totalBytes = 0;
 const members = new Set();
 for (const record of manifest.files) {
   assert(!path.isAbsolute(record.path) && !record.path.includes('\\'));
-  assert(!path.isAbsolute(record.source) && !/^[a-z]:[\\/]/i.test(record.source) && !record.source.includes('\\'),
+  assert(!record.source.split('/').includes('..') && !path.isAbsolute(record.source) && !/^[a-z]:[\\/]/i.test(record.source) && !record.source.includes('\\'),
     'Snapshot source must be relative to the release payload: ' + record.path);
   const full = path.resolve(appRoot, record.path);
   assert(full.startsWith(appRoot + path.sep), 'Snapshot path escapes app/');
@@ -38,7 +38,7 @@ const appMetadata = JSON.parse(await readFile(path.join(appRoot, 'asar/package.j
 assert.equal(appMetadata.version, version, 'Application snapshot version must match package.json');
 assert.equal(appMetadata.productName, 'Carb');
 
-const release = JSON.parse(await readFile(path.join(root, 'release/windows-x64.json'), 'utf8'));
+const release = JSON.parse(await readFile(path.join(root, `release/windows-x64-${version}.json`), 'utf8'));
 assert.equal(release.version, version, 'Release version must match package.json');
 assert.equal(release.tag, `v${version}`);
 assert.equal(release.platform, 'windows-x64');
@@ -48,21 +48,82 @@ assert.equal(release.portable.rootDirectory, `Carb-${version}`);
 for (const kind of ['installer', 'portable']) {
   const asset = release[kind];
   assert.match(asset.sha256, /^[a-f0-9]{64}$/);
-  assert.equal(asset.url, `https://github.com/HIUPAC/Carb/releases/download/v${release.version}/${asset.filename}`);
+  assert.equal(asset.url, 'https://github.com/HIUPAC/Carb/releases/download/' + release.tag + '/' + asset.filename);
   assert(asset.bytes > 0);
   const sidecar = await readFile(path.join(root, 'release', asset.filename + '.sha256'), 'utf8');
   assert.equal(sidecar.trim(), asset.sha256 + '  ' + asset.filename);
 }
+const releaseBase = 'https://gitee.com/hiupac/card/releases';
 assert.equal(release.distribution.host, 'github');
 assert.equal(release.distribution.releasePage, 'https://github.com/HIUPAC/Carb/releases/tag/' + release.tag);
-assert.deepEqual(release, JSON.parse(await readFile(path.join(root, `release/windows-x64-${version}.json`), 'utf8')));
+assert.equal(release.distribution.giteeReleasePage, releaseBase + '/tag/' + release.tag);
+assert.deepEqual(release.installer.parts, []);
+const feedBytes = await readFile(path.join(root, 'release/windows-x64.json'));
+const current = JSON.parse(await readFile(path.join(root, 'release/windows-x64-current.json')));
+assert.deepEqual(current, release);
+if (packageMetadata.repository.url === 'https://gitee.com/hiupac/card.git') {
+  // Preserve the last complete Gitee-hosted installer feed for older clients.
+  assert.equal(sha256(feedBytes), 'c5e616111c738e4ea5a476e44431bc889233409a6a09769f8a9621a6b0c4ab31');
+  const feed = JSON.parse(feedBytes);
+  assert.equal(feed.version, '5.6.14');
+  assert.equal(feed.tag, 'v' + feed.version);
+  assert.equal(feed.distribution.releasePage, releaseBase + '/tag/' + feed.tag);
+  assert.equal(feed.installer.url, feed.distribution.releasePage);
+  assert(feed.installer.parts.length > 0);
+  for (const [i, part] of feed.installer.parts.entries()) {
+    assert.equal(part.filename, feed.installer.filename + '.part' + String(i + 1).padStart(2, '0'));
+    assert.equal(part.url, releaseBase + '/download/' + feed.tag + '/' + part.filename);
+    assert.match(part.sha256, /^[a-f0-9]{64}$/);
+    assert(Number.isInteger(part.bytes) && part.bytes > 0 && part.bytes < 100_000_000);
+  }
+  assert.equal(feed.installer.parts.reduce((sum, part) => sum + part.bytes, 0), feed.installer.bytes);
+  for (const asset of [feed.installer, feed.portable]) {
+    const sidecar = await readFile(path.join(root, 'release', asset.filename + '.sha256'), 'utf8');
+    assert.equal(sidecar.trim(), asset.sha256 + '  ' + asset.filename);
+  }
+} else {
+  assert.equal(packageMetadata.repository.url, 'https://github.com/HIUPAC/Carb.git');
+  assert.deepEqual(JSON.parse(feedBytes), release);
+}
 const payloadManifest = release.installer.filename.replace(/\.exe$/, '.manifest.json');
 const payload = JSON.parse(await readFile(path.join(root, 'release', payloadManifest), 'utf8'));
 const checksums = await readFile(path.join(root, 'release/SHA256SUMS.txt'), 'utf8');
-assert.deepEqual(checksums.trim().split(/\r?\n/), [
-  ...[release.installer, release.portable].map(asset => asset.sha256 + '  ' + asset.filename),
-  sha256(await readFile(path.join(root, 'release', payloadManifest))) + '  ' + payloadManifest,
-]);
+const indexName = 'artifacts-' + version + '.json';
+const index = JSON.parse(await readFile(path.join(root, 'release', indexName)));
+assert.equal(index.version, version);
+assert.equal(index.tag, release.tag);
+assert.deepEqual(index.distribution, release.distribution);
+const assets = index.artifacts;
+assert.deepEqual(assets.windowsInstaller, release.installer);
+assert.deepEqual(assets.windowsPortable, release.portable);
+assert.equal(assets.macArm64.filename, 'Carb-' + version + '-mac-arm64.zip');
+assert.equal(assets.macIntel.filename, 'Carb-' + version + '-mac-x64.zip');
+assert.equal(assets.android.filename, 'Carb-' + version + '-android.apk');
+assert.equal(assets.android.applicationId, 'com.icewheel.carb');
+assert.equal(assets.android.certificateSha256, 'bd1a18b72e417ef458a56135fbfb07635fa2a43351025e8a87988f33a84e9ea1');
+const gradle = await readFile(path.join(root, 'android/app/build.gradle.kts'), 'utf8');
+assert(gradle.includes('versionName = "' + version + '"'));
+for (const field of ['versionCode', 'targetSdk', 'minSdk']) {
+  assert(gradle.includes(field + ' = ' + assets.android[field]), field);
+}
+const site = await readFile(path.join(root, 'docs/index.html'), 'utf8');
+const notes = await readFile(path.join(root, 'docs/RELEASE-v' + version + '.md'), 'utf8');
+const expected = [];
+for (const asset of Object.values(assets)) {
+  assert(Number.isSafeInteger(asset.bytes) && asset.bytes > 0);
+  assert.match(asset.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(asset.url, 'https://github.com/HIUPAC/Carb/releases/download/' + release.tag + '/' + asset.filename);
+  assert(site.includes('href="' + asset.url + '"'), 'Missing download on landing page: ' + asset.filename);
+  assert(notes.includes(asset.url) && notes.includes(asset.sha256), 'Incomplete release notes: ' + asset.filename);
+  const row = asset.sha256 + '  ' + asset.filename;
+  assert.equal((await readFile(path.join(root, 'release', asset.filename + '.sha256'), 'utf8')).trim(), row);
+  expected.push(row);
+}
+for (const file of [payloadManifest, 'windows-x64-' + version + '.json', indexName]) {
+  const bytes = await readFile(path.join(root, 'release', file));
+  expected.push(sha256(bytes) + '  ' + file);
+}
+assert.deepEqual(checksums.trim().split(/\r?\n/), expected);
 assert.equal(payload.version, release.version);
 assert.equal(payload.installer, release.installer.filename);
 assert.equal(payload.bytes, release.installer.bytes);
@@ -84,7 +145,7 @@ for (const record of manifest.files) {
 }
 
 const documents = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
-  'app/README.md', 'carb-work/README.md', 'docs/BUILD.md',
+  'app/README.md', 'carb-work/README.md', 'android/README.md', 'docs/BUILD.md', 'docs/WINDOWS-UPDATES.md',
   'docs/LICENSING.md', `docs/RELEASE-v${version}.md`, 'THIRD_PARTY_NOTICES.md'];
 let localLinks = 0;
 for (const filename of documents) {
@@ -105,5 +166,5 @@ const overlay = await readdir(path.join(root, 'carb-work/overlay/asar/node_modul
 assert(overlay.includes('carb-skill-source.js'), 'Maintained overlay code is missing');
 console.log(JSON.stringify({passed: true, version: release.version,
   snapshotFiles: members.size, snapshotBytes: totalBytes, localLinks,
-  releaseAssets: ['installer', 'portable'],
-  scope: 'Repository integrity only; no model calls, application launch or installer execution.'}, null, 2));
+  releaseAssets: Object.keys(assets),
+  scope: 'Snapshot, release metadata, links and checksums in the repository.'}, null, 2));

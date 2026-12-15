@@ -163,6 +163,8 @@ def build(opts):
     records = inventory(payload)
     for item in records:
         name = item["path"]
+        check(not re.search(r"(^|/)(?:configure-carbpoints\.ps1|carb-points[.-].*)$", name, re.I),
+              f"Retired payment file: {name}")
         if PurePosixPath(name).name.lower() != ".env.example":
             check(not re.search(r"(^|/)(\.env($|\.)|\.git/)|\.(env|key|pem|pfx|p12|sqlite3?)$", name, re.I),
                   f"Unexpected credential, environment or database file: {name}")

@@ -20,5 +20,20 @@ NOTICE -text
 THIRD_PARTY_LICENSES.txt -text
 
 # Published assets are verified against their exact release bytes.
-release/*-win-x64.manifest.json -text
+release/*-win-x64.manifest.json -text whitespace=cr-at-eol
 app/resources/user-skill-packs/binglun-design-studio.zip -filter -merge -diff -text
+
+# Preserve Android resources and use the correct Gradle wrapper line endings.
+carb-work/overlay/resources/web/assets/carb-update-controls.css text eol=lf
+android/gradle/wrapper/gradle-wrapper.jar binary
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+android/app/src/main/assets/** -text
+release/windows-x64-*.json text eol=lf
+release/artifacts-*.json text eol=lf
+release/*.sha256 text eol=lf
+release/SHA256SUMS.txt text eol=lf
+
+# Upstream distributions and licenses are mirrored byte for byte, including whitespace.
+android/app/src/main/assets/renderers/vendor/** -whitespace
+android/app/src/main/assets/licenses/** -whitespace

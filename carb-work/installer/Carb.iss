@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "5.6.15"
+  #define AppVersion "5.7.0"
 #endif
 #ifndef PayloadDir
   #error PayloadDir must identify the complete Carb application directory.
@@ -79,6 +79,9 @@ japanese.CloseCarbFailed=Carb がまだ実行されています。通知領域�
 english.CarbDataInUse=Carb's data is in use. Quit all copies of Carb and try again.
 chinesesimplified.CarbDataInUse=Carb 数据正在使用。请退出所有 Carb 实例，再重试卸载。
 japanese.CarbDataInUse=Carb のデータが使用中です。すべての Carb を終了してから再試行してください。
+english.RemoveCarbProfilePrompt=Also permanently delete your Carb settings, conversations, saved credentials and cache from %1? Choose No to keep them for future installations. This cannot be undone.
+chinesesimplified.RemoveCarbProfilePrompt=是否同时永久删除 %1 中的 Carb 设置、会话、已保存的凭据和缓存？选择“否”可保留资料，方便日后重新安装。删除后无法恢复。
+japanese.RemoveCarbProfilePrompt=%1 にある Carb の設定、会話、保存済みの認証情報、キャッシュも完全に削除しますか？「いいえ」を選ぶと再インストール時に使用できます。削除後は元に戻せません。
 english.CleanCarbCredentialsFailed=The Carb data cleanup could not complete. Repair the installation if its files are missing, then try again.
 chinesesimplified.CleanCarbCredentialsFailed=未能完成 Carb 数据清理。如果安装文件缺失，请修复安装后重试。
 japanese.CleanCarbCredentialsFailed=Carb のデータを消去できませんでした。インストールファイルが欠けている場合は再インストールしてから再試行してください。
@@ -104,6 +107,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopShortcut}"; GroupDescription
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
+Type: files; Name: "{app}\Configure-CarbPoints.ps1"
+Type: files; Name: "{app}\resources\web\assets\carb-points-config.mjs"
+Type: files; Name: "{app}\resources\web\assets\carb-points.mjs"
+Type: files; Name: "{app}\resources\web\assets\carb-points.css"
 Type: files; Name: "{app}\branding-manifest.json"
 Type: files; Name: "{app}\japanese-native-patch-report.json"
 Type: files; Name: "{app}\resources\default-skills\skills\design-taste-frontend\evals\evals.json"
